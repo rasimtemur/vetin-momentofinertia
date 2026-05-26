@@ -1,0 +1,16 @@
+{
+  "name": "Vetin - Kesit Atalet Momenti",
+  "short_name": "Vetin",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2c3e50",
+  "description": "Atalet momenti analizi için mühendislik aracı.",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
