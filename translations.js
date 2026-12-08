@@ -2,6 +2,12 @@
 
 const translations = {
     tr: {
+        // vetin uygulama değiştirici
+        appsMenu: "vetin Uygulamaları", appMomentOfInertia: "Atalet Momenti", appInternalForce: "İç Kuvvetler", appPlaneStress: "Düzlem Gerilme", appPlaneStrain: "Düzlem Gerinim", appBending: "Basit Eğilme", appEccentricity: "Dış Merkezlik", appShear: "Kesmeli Eğilme", appTorsion: "Burulma",
+        // Açılış ekranı
+        startupTitle: "Bir Model Seçin", startupSubtitle: "Hazır bir örnekle başlayın, dosya açın veya yeni model oluşturun", startupNew: "Yeni Model", startupOpen: "Aç", startupPresets: "HAZIR MODELLER", startupHide: "Bir daha gösterme", startupClose: "Kapat",
+        preset_rect: "Dikdörtgen Kesit", presetDesc_rect: "100 × 200 · Ix = 4·Iy", preset_tee: "T Kesit", presetDesc_tee: "Ağırlık merkezi kayar", preset_ibeam: "I Profil", presetDesc_ibeam: "Güçlü ve zayıf eksen",
+        preset_angle: "L Köşebent", presetDesc_angle: "100 × 60 × 10 · Ixy ≠ 0", preset_half: "Yarım Daire", presetDesc_half: "r = 60 · ȳ = 4r/3π",
         // Başlıklar
         modeTitle: "HESAP MODU",
         modeAtalet: "Atalet Momenti",
@@ -124,6 +130,12 @@ const translations = {
     },
 
     en: {
+        // vetin uygulama değiştirici
+        appsMenu: "vetin Apps", appMomentOfInertia: "Moment of Inertia", appInternalForce: "Internal Forces", appPlaneStress: "Plane Stress", appPlaneStrain: "Plane Strain", appBending: "Simple Bending", appEccentricity: "Eccentric Loading", appShear: "Shear & Bending", appTorsion: "Torsion",
+        // Açılış ekranı
+        startupTitle: "Choose a Model", startupSubtitle: "Start from a ready example, open a file, or create a new model", startupNew: "New Model", startupOpen: "Open", startupPresets: "READY MODELS", startupHide: "Don't show again", startupClose: "Close",
+        preset_rect: "Rectangular Section", presetDesc_rect: "100 × 200 · Ix = 4·Iy", preset_tee: "T-Section", presetDesc_tee: "Centroid shifts", preset_ibeam: "I-Beam", presetDesc_ibeam: "Strong and weak axis",
+        preset_angle: "L-Angle", presetDesc_angle: "100 × 60 × 10 · Ixy ≠ 0", preset_half: "Semicircle", presetDesc_half: "r = 60 · ȳ = 4r/3π",
         // Titles
         modeTitle: "CALCULATION MODE",
         modeAtalet: "Moment of Inertia",
@@ -245,6 +257,12 @@ const translations = {
         moreLangsBtn: "More Languages"
     },
     de: {
+        // vetin uygulama değiştirici
+        appsMenu: "vetin-Apps", appMomentOfInertia: "Flächenträgheitsmoment", appInternalForce: "Schnittgrößen", appPlaneStress: "Ebener Spannungszustand", appPlaneStrain: "Ebener Verzerrungszustand", appBending: "Reine Biegung", appEccentricity: "Exzentrizität", appShear: "Querkraftbiegung", appTorsion: "Torsion",
+        // Açılış ekranı
+        startupTitle: "Modell wählen", startupSubtitle: "Mit einem Beispiel beginnen, Datei öffnen oder neues Modell erstellen", startupNew: "Neues Modell", startupOpen: "Öffnen", startupPresets: "FERTIGE MODELLE", startupHide: "Nicht mehr anzeigen", startupClose: "Schließen",
+        preset_rect: "Rechteckquerschnitt", presetDesc_rect: "100 × 200 · Ix = 4·Iy", preset_tee: "T-Querschnitt", presetDesc_tee: "Schwerpunkt verschiebt sich", preset_ibeam: "I-Profil", presetDesc_ibeam: "Starke und schwache Achse",
+        preset_angle: "L-Winkelprofil", presetDesc_angle: "100 × 60 × 10 · Ixy ≠ 0", preset_half: "Halbkreis", presetDesc_half: "r = 60 · ȳ = 4r/3π",
         // Titel
         modeTitle: "BERECHNUNGSMODUS",
         modeAtalet: "Trägheitsmoment",
@@ -366,6 +384,12 @@ const translations = {
         moreLangsBtn: "Mehr Sprachen"
     },
     zh: {
+        // vetin uygulama değiştirici
+        appsMenu: "vetin 应用", appMomentOfInertia: "惯性矩", appInternalForce: "内力图", appPlaneStress: "平面应力", appPlaneStrain: "平面应变", appBending: "纯弯曲", appEccentricity: "偏心受力", appShear: "剪切弯曲", appTorsion: "扭转",
+        // Açılış ekranı
+        startupTitle: "选择模型", startupSubtitle: "从示例开始、打开文件或创建新模型", startupNew: "新建模型", startupOpen: "打开", startupPresets: "示例模型", startupHide: "不再显示", startupClose: "关闭",
+        preset_rect: "矩形截面", presetDesc_rect: "100 × 200 · Ix = 4·Iy", preset_tee: "T形截面", presetDesc_tee: "形心偏移", preset_ibeam: "工字形截面", presetDesc_ibeam: "强轴与弱轴",
+        preset_angle: "L形角钢", presetDesc_angle: "100 × 60 × 10 · Ixy ≠ 0", preset_half: "半圆截面", presetDesc_half: "r = 60 · ȳ = 4r/3π",
         // 标题
         modeTitle: "计算模式",
         modeAtalet: "惯性矩",
@@ -488,6 +512,12 @@ const translations = {
     },
 
     es: {
+        // vetin uygulama değiştirici
+        appsMenu: "Aplicaciones vetin", appMomentOfInertia: "Momento de inercia", appInternalForce: "Esfuerzos internos", appPlaneStress: "Tensión plana", appPlaneStrain: "Deformación plana", appBending: "Flexión simple", appEccentricity: "Excentricidad", appShear: "Flexión con cortante", appTorsion: "Torsión",
+        // Açılış ekranı
+        startupTitle: "Elija un modelo", startupSubtitle: "Empiece con un ejemplo, abra un archivo o cree un modelo nuevo", startupNew: "Modelo nuevo", startupOpen: "Abrir", startupPresets: "MODELOS DE EJEMPLO", startupHide: "No volver a mostrar", startupClose: "Cerrar",
+        preset_rect: "Sección rectangular", presetDesc_rect: "100 × 200 · Ix = 4·Iy", preset_tee: "Sección en T", presetDesc_tee: "El centroide se desplaza", preset_ibeam: "Perfil I", presetDesc_ibeam: "Eje fuerte y eje débil",
+        preset_angle: "Angular en L", presetDesc_angle: "100 × 60 × 10 · Ixy ≠ 0", preset_half: "Semicírculo", presetDesc_half: "r = 60 · ȳ = 4r/3π",
         modeTitle: "MODO DE CÁLCULO", modeAtalet: "Momento de Inercia", modeEgilme: "Flexión", modeDisMerkezlik: "Excentricidad",
         drawingTools: "HERRAMIENTAS DE DIBUJO", elementLists: "ELEMENTOS", loadsTitle: "CARGAS", momentTitle: "MOMENTO FLECTOR",
         visualization: "CONFIGURACIÓN VISUAL", layout: "DISEÑO DE PÁGINA", sectionDrawing: "DIBUJO DE SECCIÓN",
@@ -536,6 +566,12 @@ const translations = {
     },
 
     it: {
+        // vetin uygulama değiştirici
+        appsMenu: "App vetin", appMomentOfInertia: "Momento d'inerzia", appInternalForce: "Sollecitazioni interne", appPlaneStress: "Tensione piana", appPlaneStrain: "Deformazione piana", appBending: "Flessione semplice", appEccentricity: "Eccentricità", appShear: "Flessione e taglio", appTorsion: "Torsione",
+        // Açılış ekranı
+        startupTitle: "Scegli un modello", startupSubtitle: "Parti da un esempio, apri un file o crea un nuovo modello", startupNew: "Nuovo modello", startupOpen: "Apri", startupPresets: "MODELLI DI ESEMPIO", startupHide: "Non mostrare più", startupClose: "Chiudi",
+        preset_rect: "Sezione rettangolare", presetDesc_rect: "100 × 200 · Ix = 4·Iy", preset_tee: "Sezione a T", presetDesc_tee: "Il baricentro si sposta", preset_ibeam: "Profilo a I", presetDesc_ibeam: "Asse forte e asse debole",
+        preset_angle: "Angolare a L", presetDesc_angle: "100 × 60 × 10 · Ixy ≠ 0", preset_half: "Semicerchio", presetDesc_half: "r = 60 · ȳ = 4r/3π",
         modeTitle: "MODALITÀ DI CALCOLO", modeAtalet: "Momento di Inerzia", modeEgilme: "Flessione", modeDisMerkezlik: "Eccentricità",
         drawingTools: "STRUMENTI DI DISEGNO", elementLists: "ELEMENTI", loadsTitle: "CARICHI", momentTitle: "MOMENTO FLETTENTE",
         visualization: "IMPOSTAZIONI VISIVE", layout: "LAYOUT PAGINA", sectionDrawing: "DISEGNO SEZIONE",
@@ -584,6 +620,12 @@ const translations = {
     },
 
     pt: {
+        // vetin uygulama değiştirici
+        appsMenu: "Aplicativos vetin", appMomentOfInertia: "Momento de inércia", appInternalForce: "Esforços internos", appPlaneStress: "Estado plano de tensão", appPlaneStrain: "Estado plano de deformação", appBending: "Flexão simples", appEccentricity: "Excentricidade", appShear: "Flexão com cortante", appTorsion: "Torção",
+        // Açılış ekranı
+        startupTitle: "Escolha um modelo", startupSubtitle: "Comece com um exemplo, abra um arquivo ou crie um novo modelo", startupNew: "Novo modelo", startupOpen: "Abrir", startupPresets: "MODELOS DE EXEMPLO", startupHide: "Não mostrar novamente", startupClose: "Fechar",
+        preset_rect: "Seção retangular", presetDesc_rect: "100 × 200 · Ix = 4·Iy", preset_tee: "Seção T", presetDesc_tee: "O centroide se desloca", preset_ibeam: "Perfil I", presetDesc_ibeam: "Eixo forte e eixo fraco",
+        preset_angle: "Cantoneira L", presetDesc_angle: "100 × 60 × 10 · Ixy ≠ 0", preset_half: "Semicírculo", presetDesc_half: "r = 60 · ȳ = 4r/3π",
         modeTitle: "MODO DE CÁLCULO", modeAtalet: "Momento de Inércia", modeEgilme: "Flexão", modeDisMerkezlik: "Excentricidade",
         drawingTools: "FERRAMENTAS DE DESENHO", elementLists: "ELEMENTOS", loadsTitle: "CARGAS", momentTitle: "MOMENTO FLETOR",
         visualization: "CONFIGURAÇÕES VISUAIS", layout: "LAYOUT DA PÁGINA", sectionDrawing: "DESENHO DE SEÇÃO",
@@ -632,6 +674,12 @@ const translations = {
     },
 
     fr: {
+        // vetin uygulama değiştirici
+        appsMenu: "Applications vetin", appMomentOfInertia: "Moment d'inertie", appInternalForce: "Efforts internes", appPlaneStress: "Contraintes planes", appPlaneStrain: "Déformations planes", appBending: "Flexion simple", appEccentricity: "Excentricité", appShear: "Flexion et cisaillement", appTorsion: "Torsion",
+        // Açılış ekranı
+        startupTitle: "Choisissez un modèle", startupSubtitle: "Partez d'un exemple, ouvrez un fichier ou créez un nouveau modèle", startupNew: "Nouveau modèle", startupOpen: "Ouvrir", startupPresets: "MODÈLES D'EXEMPLE", startupHide: "Ne plus afficher", startupClose: "Fermer",
+        preset_rect: "Section rectangulaire", presetDesc_rect: "100 × 200 · Ix = 4·Iy", preset_tee: "Section en T", presetDesc_tee: "Le centre de gravité se décale", preset_ibeam: "Profilé en I", presetDesc_ibeam: "Axe fort et axe faible",
+        preset_angle: "Cornière en L", presetDesc_angle: "100 × 60 × 10 · Ixy ≠ 0", preset_half: "Demi-cercle", presetDesc_half: "r = 60 · ȳ = 4r/3π",
         modeTitle: "MODE DE CALCUL", modeAtalet: "Moment d'Inertie", modeEgilme: "Flexion", modeDisMerkezlik: "Excentricité",
         drawingTools: "OUTILS DE DESSIN", elementLists: "ÉLÉMENTS", loadsTitle: "CHARGES", momentTitle: "MOMENT FLÉCHISSANT",
         visualization: "PARAMÈTRES VISUELS", layout: "MISE EN PAGE", sectionDrawing: "DESSIN DE SECTION",
@@ -680,6 +728,12 @@ const translations = {
     },
 
     ru: {
+        // vetin uygulama değiştirici
+        appsMenu: "Приложения vetin", appMomentOfInertia: "Момент инерции", appInternalForce: "Внутренние усилия", appPlaneStress: "Плоское напряжённое состояние", appPlaneStrain: "Плоская деформация", appBending: "Чистый изгиб", appEccentricity: "Внецентренное нагружение", appShear: "Поперечный изгиб", appTorsion: "Кручение",
+        // Açılış ekranı
+        startupTitle: "Выберите модель", startupSubtitle: "Начните с готового примера, откройте файл или создайте новую модель", startupNew: "Новая модель", startupOpen: "Открыть", startupPresets: "ГОТОВЫЕ МОДЕЛИ", startupHide: "Больше не показывать", startupClose: "Закрыть",
+        preset_rect: "Прямоугольное сечение", presetDesc_rect: "100 × 200 · Ix = 4·Iy", preset_tee: "Тавровое сечение", presetDesc_tee: "Центр тяжести смещается", preset_ibeam: "Двутавр", presetDesc_ibeam: "Сильная и слабая оси",
+        preset_angle: "Уголок", presetDesc_angle: "100 × 60 × 10 · Ixy ≠ 0", preset_half: "Полукруг", presetDesc_half: "r = 60 · ȳ = 4r/3π",
         modeTitle: "РЕЖИМ РАСЧЁТА", modeAtalet: "Момент инерции", modeEgilme: "Изгиб", modeDisMerkezlik: "Эксцентриситет",
         drawingTools: "ИНСТРУМЕНТЫ РИСОВАНИЯ", elementLists: "ЭЛЕМЕНТЫ", loadsTitle: "НАГРУЗКИ", momentTitle: "ИЗГИБАЮЩИЙ МОМЕНТ",
         visualization: "ВИЗУАЛЬНЫЕ НАСТРОЙКИ", layout: "МАКЕТ СТРАНИЦЫ", sectionDrawing: "ЧЕРТЁЖ СЕЧЕНИЯ",
@@ -728,6 +782,12 @@ const translations = {
     },
 
     ar: {
+        // vetin uygulama değiştirici
+        appsMenu: "تطبيقات vetin", appMomentOfInertia: "عزم القصور الذاتي", appInternalForce: "القوى الداخلية", appPlaneStress: "الإجهاد المستوي", appPlaneStrain: "الانفعال المستوي", appBending: "الانحناء البسيط", appEccentricity: "اللامركزية", appShear: "الانحناء مع القص", appTorsion: "الالتواء",
+        // Açılış ekranı
+        startupTitle: "اختر نموذجًا", startupSubtitle: "ابدأ بمثال جاهز أو افتح ملفًا أو أنشئ نموذجًا جديدًا", startupNew: "نموذج جديد", startupOpen: "فتح", startupPresets: "نماذج جاهزة", startupHide: "لا تعرض هذا مجددًا", startupClose: "إغلاق",
+        preset_rect: "مقطع مستطيل", presetDesc_rect: "100 × 200 · Ix = 4·Iy", preset_tee: "مقطع على شكل T", presetDesc_tee: "ينزاح المركز الهندسي", preset_ibeam: "مقطع I", presetDesc_ibeam: "محور قوي ومحور ضعيف",
+        preset_angle: "زاوية L", presetDesc_angle: "100 × 60 × 10 · Ixy ≠ 0", preset_half: "نصف دائرة", presetDesc_half: "r = 60 · ȳ = 4r/3π",
         modeTitle: "وضع الحساب", modeAtalet: "عزم القصور الذاتي", modeEgilme: "الانحناء", modeDisMerkezlik: "اللامركزية",
         drawingTools: "أدوات الرسم", elementLists: "العناصر", loadsTitle: "الأحمال", momentTitle: "عزم الانحناء",
         visualization: "الإعدادات المرئية", layout: "تخطيط الصفحة", sectionDrawing: "رسم المقطع",
@@ -776,6 +836,12 @@ const translations = {
     },
 
     ja: {
+        // vetin uygulama değiştirici
+        appsMenu: "vetin アプリ", appMomentOfInertia: "断面二次モーメント", appInternalForce: "断面力図", appPlaneStress: "平面応力", appPlaneStrain: "平面ひずみ", appBending: "単純曲げ", appEccentricity: "偏心荷重", appShear: "せん断と曲げ", appTorsion: "ねじり",
+        // Açılış ekranı
+        startupTitle: "モデルを選択", startupSubtitle: "用意された例から始めるか、ファイルを開くか、新しいモデルを作成します", startupNew: "新しいモデル", startupOpen: "開く", startupPresets: "サンプルモデル", startupHide: "今後表示しない", startupClose: "閉じる",
+        preset_rect: "長方形断面", presetDesc_rect: "100 × 200 · Ix = 4·Iy", preset_tee: "T形断面", presetDesc_tee: "図心がずれる", preset_ibeam: "I形断面", presetDesc_ibeam: "強軸と弱軸",
+        preset_angle: "L形山形鋼", presetDesc_angle: "100 × 60 × 10 · Ixy ≠ 0", preset_half: "半円断面", presetDesc_half: "r = 60 · ȳ = 4r/3π",
         modeTitle: "計算モード", modeAtalet: "断面二次モーメント", modeEgilme: "曲げ", modeDisMerkezlik: "偏心",
         drawingTools: "描画ツール", elementLists: "要素", loadsTitle: "荷重", momentTitle: "曲げモーメント",
         visualization: "表示設定", layout: "ページレイアウト", sectionDrawing: "断面図",
@@ -824,6 +890,12 @@ const translations = {
     },
 
     ko: {
+        // vetin uygulama değiştirici
+        appsMenu: "vetin 앱", appMomentOfInertia: "단면 2차 모멘트", appInternalForce: "단면력도", appPlaneStress: "평면 응력", appPlaneStrain: "평면 변형률", appBending: "단순 굽힘", appEccentricity: "편심 하중", appShear: "전단과 굽힘", appTorsion: "비틀림",
+        // Açılış ekranı
+        startupTitle: "모델 선택", startupSubtitle: "예제로 시작하거나 파일을 열거나 새 모델을 만드세요", startupNew: "새 모델", startupOpen: "열기", startupPresets: "예제 모델", startupHide: "다시 표시하지 않음", startupClose: "닫기",
+        preset_rect: "직사각형 단면", presetDesc_rect: "100 × 200 · Ix = 4·Iy", preset_tee: "T형 단면", presetDesc_tee: "도심 이동", preset_ibeam: "I형 단면", presetDesc_ibeam: "강축과 약축",
+        preset_angle: "L형 앵글", presetDesc_angle: "100 × 60 × 10 · Ixy ≠ 0", preset_half: "반원 단면", presetDesc_half: "r = 60 · ȳ = 4r/3π",
         modeTitle: "계산 모드", modeAtalet: "단면 2차 모멘트", modeEgilme: "굽힘", modeDisMerkezlik: "편심",
         drawingTools: "그리기 도구", elementLists: "요소", loadsTitle: "하중", momentTitle: "굽힘 모멘트",
         visualization: "시각 설정", layout: "페이지 레이아웃", sectionDrawing: "단면도",
@@ -872,6 +944,12 @@ const translations = {
     },
 
     fa: {
+        // vetin uygulama değiştirici
+        appsMenu: "برنامه‌های vetin", appMomentOfInertia: "ممان اینرسی", appInternalForce: "نیروهای داخلی", appPlaneStress: "تنش صفحه‌ای", appPlaneStrain: "کرنش صفحه‌ای", appBending: "خمش ساده", appEccentricity: "خروج از مرکزیت", appShear: "خمش و برش", appTorsion: "پیچش",
+        // Açılış ekranı
+        startupTitle: "یک مدل انتخاب کنید", startupSubtitle: "با یک نمونهٔ آماده شروع کنید، فایلی باز کنید یا مدل جدیدی بسازید", startupNew: "مدل جدید", startupOpen: "باز کردن", startupPresets: "مدل‌های آماده", startupHide: "دیگر نشان نده", startupClose: "بستن",
+        preset_rect: "مقطع مستطیلی", presetDesc_rect: "100 × 200 · Ix = 4·Iy", preset_tee: "مقطع T", presetDesc_tee: "جابه‌جایی مرکز سطح", preset_ibeam: "مقطع I", presetDesc_ibeam: "محور قوی و محور ضعیف",
+        preset_angle: "نبشی L", presetDesc_angle: "100 × 60 × 10 · Ixy ≠ 0", preset_half: "نیم‌دایره", presetDesc_half: "r = 60 · ȳ = 4r/3π",
         modeTitle: "حالت محاسبه", modeAtalet: "ممان اینرسی", modeEgilme: "خمش", modeDisMerkezlik: "خروج از مرکز",
         drawingTools: "ابزارهای رسم", elementLists: "عناصر", loadsTitle: "بارها", momentTitle: "ممان خمشی",
         visualization: "تنظیمات تصویری", layout: "چیدمان صفحه", sectionDrawing: "رسم مقطع",
@@ -920,6 +998,12 @@ const translations = {
     },
 
     hi: {
+        // vetin uygulama değiştirici
+        appsMenu: "vetin ऐप्स", appMomentOfInertia: "जड़त्व आघूर्ण", appInternalForce: "आंतरिक बल", appPlaneStress: "समतल प्रतिबल", appPlaneStrain: "समतल विकृति", appBending: "सरल बंकन", appEccentricity: "उत्केंद्रता", appShear: "अपरूपण और बंकन", appTorsion: "मरोड़",
+        // Açılış ekranı
+        startupTitle: "एक मॉडल चुनें", startupSubtitle: "किसी तैयार उदाहरण से शुरू करें, फ़ाइल खोलें या नया मॉडल बनाएँ", startupNew: "नया मॉडल", startupOpen: "खोलें", startupPresets: "तैयार मॉडल", startupHide: "फिर से न दिखाएँ", startupClose: "बंद करें",
+        preset_rect: "आयताकार अनुभाग", presetDesc_rect: "100 × 200 · Ix = 4·Iy", preset_tee: "T अनुभाग", presetDesc_tee: "केन्द्रक खिसकता है", preset_ibeam: "I-धरन", presetDesc_ibeam: "प्रबल और दुर्बल अक्ष",
+        preset_angle: "L-कोण", presetDesc_angle: "100 × 60 × 10 · Ixy ≠ 0", preset_half: "अर्धवृत्त", presetDesc_half: "r = 60 · ȳ = 4r/3π",
         modeTitle: "गणना मोड", modeAtalet: "जड़ता का क्षण", modeEgilme: "झुकाव", modeDisMerkezlik: "विकेंद्रता",
         drawingTools: "ड्राइंग उपकरण", elementLists: "तत्व", loadsTitle: "भार", momentTitle: "झुकाव क्षण",
         visualization: "दृश्य सेटिंग", layout: "पृष्ठ लेआउट", sectionDrawing: "अनुभाग चित्र",
@@ -968,6 +1052,12 @@ const translations = {
     },
 
     bn: {
+        // vetin uygulama değiştirici
+        appsMenu: "vetin অ্যাপ", appMomentOfInertia: "জড়তার ভ্রামক", appInternalForce: "অভ্যন্তরীণ বল", appPlaneStress: "সমতল পীড়ন", appPlaneStrain: "সমতল বিকৃতি", appBending: "সরল বঙ্কন", appEccentricity: "উৎকেন্দ্রিকতা", appShear: "কর্তন ও বঙ্কন", appTorsion: "মোচড়",
+        // Açılış ekranı
+        startupTitle: "একটি মডেল বেছে নিন", startupSubtitle: "একটি তৈরি উদাহরণ দিয়ে শুরু করুন, ফাইল খুলুন বা নতুন মডেল তৈরি করুন", startupNew: "নতুন মডেল", startupOpen: "খুলুন", startupPresets: "তৈরি মডেল", startupHide: "আর দেখাবেন না", startupClose: "বন্ধ করুন",
+        preset_rect: "আয়তাকার অনুচ্ছেদ", presetDesc_rect: "100 × 200 · Ix = 4·Iy", preset_tee: "T অনুচ্ছেদ", presetDesc_tee: "কেন্দ্রক সরে যায়", preset_ibeam: "I-বিম", presetDesc_ibeam: "সবল ও দুর্বল অক্ষ",
+        preset_angle: "L-কোণ", presetDesc_angle: "100 × 60 × 10 · Ixy ≠ 0", preset_half: "অর্ধবৃত্ত", presetDesc_half: "r = 60 · ȳ = 4r/3π",
         modeTitle: "গণনা মোড", modeAtalet: "জড়তার ভ্রামক", modeEgilme: "বাঁকানো", modeDisMerkezlik: "বিকেন্দ্রতা",
         drawingTools: "অঙ্কন সরঞ্জাম", elementLists: "উপাদান", loadsTitle: "ভার", momentTitle: "বাঁকানো ভ্রামক",
         visualization: "দৃশ্য সেটিং", layout: "পৃষ্ঠা লেআউট", sectionDrawing: "অনুচ্ছেদ চিত্র",
@@ -1016,6 +1106,12 @@ const translations = {
     },
 
     he: {
+        // vetin uygulama değiştirici
+        appsMenu: "אפליקציות vetin", appMomentOfInertia: "מומנט התמד", appInternalForce: "כוחות פנימיים", appPlaneStress: "מאמץ מישורי", appPlaneStrain: "עיבור מישורי", appBending: "כפיפה פשוטה", appEccentricity: "אקסצנטריות", appShear: "כפיפה וגזירה", appTorsion: "פיתול",
+        // Açılış ekranı
+        startupTitle: "בחרו מודל", startupSubtitle: "התחילו מדוגמה מוכנה, פתחו קובץ או צרו מודל חדש", startupNew: "מודל חדש", startupOpen: "פתח", startupPresets: "מודלים מוכנים", startupHide: "אל תציג שוב", startupClose: "סגור",
+        preset_rect: "חתך מלבני", presetDesc_rect: "100 × 200 · Ix = 4·Iy", preset_tee: "חתך T", presetDesc_tee: "מרכז הכובד זז", preset_ibeam: "פרופיל I", presetDesc_ibeam: "ציר חזק וציר חלש",
+        preset_angle: "זווית L", presetDesc_angle: "100 × 60 × 10 · Ixy ≠ 0", preset_half: "חצי עיגול", presetDesc_half: "r = 60 · ȳ = 4r/3π",
         modeTitle: "מצב חישוב", modeAtalet: "מומנט אינרציה", modeEgilme: "כפיפה", modeDisMerkezlik: "אקסצנטריות",
         drawingTools: "כלי שרטוט", elementLists: "אלמנטים", loadsTitle: "עומסים", momentTitle: "מומנט כפיפה",
         visualization: "הגדרות חזותיות", layout: "פריסת עמוד", sectionDrawing: "שרטוט חתך",
@@ -1064,6 +1160,12 @@ const translations = {
     },
 
     ur: {
+        // vetin uygulama değiştirici
+        appsMenu: "vetin ایپس", appMomentOfInertia: "جمودی معیار اثر", appInternalForce: "اندرونی قوتیں", appPlaneStress: "مستوی تناؤ", appPlaneStrain: "مستوی انفعال", appBending: "سادہ خمیدگی", appEccentricity: "غیر مرکزیت", appShear: "قینچی اور خمیدگی", appTorsion: "مروڑ",
+        // Açılış ekranı
+        startupTitle: "ایک ماڈل منتخب کریں", startupSubtitle: "کسی تیار مثال سے شروع کریں، فائل کھولیں یا نیا ماڈل بنائیں", startupNew: "نیا ماڈل", startupOpen: "کھولیں", startupPresets: "تیار ماڈل", startupHide: "دوبارہ نہ دکھائیں", startupClose: "بند کریں",
+        preset_rect: "مستطیلی سیکشن", presetDesc_rect: "100 × 200 · Ix = 4·Iy", preset_tee: "T سیکشن", presetDesc_tee: "مرکزہ کھسک جاتا ہے", preset_ibeam: "I شہتیر", presetDesc_ibeam: "مضبوط اور کمزور محور",
+        preset_angle: "L زاویہ", presetDesc_angle: "100 × 60 × 10 · Ixy ≠ 0", preset_half: "نصف دائرہ", presetDesc_half: "r = 60 · ȳ = 4r/3π",
         modeTitle: "حسابی طریقہ", modeAtalet: "لمحہ جڑت", modeEgilme: "جھکاؤ", modeDisMerkezlik: "بے مرکزیت",
         drawingTools: "ڈرائنگ ٹولز", elementLists: "عناصر", loadsTitle: "بوجھ", momentTitle: "جھکاؤ لمحہ",
         visualization: "بصری ترتیبات", layout: "صفحہ ترتیب", sectionDrawing: "سیکشن ڈرائنگ",
@@ -1112,6 +1214,12 @@ const translations = {
     },
 
     el: {
+        // vetin uygulama değiştirici
+        appsMenu: "Εφαρμογές vetin", appMomentOfInertia: "Ροπή αδράνειας", appInternalForce: "Εσωτερικά εντατικά μεγέθη", appPlaneStress: "Επίπεδη ένταση", appPlaneStrain: "Επίπεδη παραμόρφωση", appBending: "Απλή κάμψη", appEccentricity: "Εκκεντρότητα", appShear: "Κάμψη με διάτμηση", appTorsion: "Στρέψη",
+        // Açılış ekranı
+        startupTitle: "Επιλέξτε μοντέλο", startupSubtitle: "Ξεκινήστε από ένα έτοιμο παράδειγμα, ανοίξτε αρχείο ή δημιουργήστε νέο μοντέλο", startupNew: "Νέο μοντέλο", startupOpen: "Άνοιγμα", startupPresets: "ΕΤΟΙΜΑ ΜΟΝΤΕΛΑ", startupHide: "Να μην εμφανιστεί ξανά", startupClose: "Κλείσιμο",
+        preset_rect: "Ορθογωνική διατομή", presetDesc_rect: "100 × 200 · Ix = 4·Iy", preset_tee: "Διατομή T", presetDesc_tee: "Το κέντρο βάρους μετατοπίζεται", preset_ibeam: "Διατομή I", presetDesc_ibeam: "Ισχυρός και ασθενής άξονας",
+        preset_angle: "Γωνιακό L", presetDesc_angle: "100 × 60 × 10 · Ixy ≠ 0", preset_half: "Ημικύκλιο", presetDesc_half: "r = 60 · ȳ = 4r/3π",
         modeTitle: "ΛΕΙΤΟΥΡΓΙΑ ΥΠΟΛΟΓΙΣΜΟΥ", modeAtalet: "Ροπή αδράνειας", modeEgilme: "Κάμψη", modeDisMerkezlik: "Εκκεντρότητα",
         drawingTools: "ΕΡΓΑΛΕΙΑ ΣΧΕΔΙΑΣΗΣ", elementLists: "ΣΤΟΙΧΕΙΑ", loadsTitle: "ΦΟΡΤΙΑ", momentTitle: "ΡΟΠΗ ΚΑΜΨΗΣ",
         visualization: "ΟΠΤΙΚΕΣ ΡΥΘΜΙΣΕΙΣ", layout: "ΔΙΑΤΑΞΗ ΣΕΛΙΔΑΣ", sectionDrawing: "ΣΧΕΔΙΟ ΔΙΑΤΟΜΗΣ",
@@ -1160,6 +1268,12 @@ const translations = {
     },
 
     ro: {
+        // vetin uygulama değiştirici
+        appsMenu: "Aplicații vetin", appMomentOfInertia: "Moment de inerție", appInternalForce: "Eforturi secționale", appPlaneStress: "Stare plană de tensiune", appPlaneStrain: "Stare plană de deformație", appBending: "Încovoiere simplă", appEccentricity: "Excentricitate", appShear: "Încovoiere cu forfecare", appTorsion: "Torsiune",
+        // Açılış ekranı
+        startupTitle: "Alegeți un model", startupSubtitle: "Porniți de la un exemplu, deschideți un fișier sau creați un model nou", startupNew: "Model nou", startupOpen: "Deschide", startupPresets: "MODELE GATA FĂCUTE", startupHide: "Nu mai afișa", startupClose: "Închide",
+        preset_rect: "Secțiune dreptunghiulară", presetDesc_rect: "100 × 200 · Ix = 4·Iy", preset_tee: "Secțiune T", presetDesc_tee: "Centrul de greutate se deplasează", preset_ibeam: "Profil I", presetDesc_ibeam: "Axă tare și axă slabă",
+        preset_angle: "Cornier L", presetDesc_angle: "100 × 60 × 10 · Ixy ≠ 0", preset_half: "Semicerc", presetDesc_half: "r = 60 · ȳ = 4r/3π",
         modeTitle: "MOD DE CALCUL", modeAtalet: "Moment de inerție", modeEgilme: "Încovoiere", modeDisMerkezlik: "Excentricitate",
         drawingTools: "INSTRUMENTE DE DESEN", elementLists: "ELEMENTE", loadsTitle: "ÎNCĂRCĂRI", momentTitle: "MOMENT ÎNCOVOIETOR",
         visualization: "SETĂRI VIZUALE", layout: "ASPECT PAGINĂ", sectionDrawing: "DESEN SECȚIUNE",
@@ -1208,6 +1322,12 @@ const translations = {
     },
 
     bg: {
+        // vetin uygulama değiştirici
+        appsMenu: "Приложения vetin", appMomentOfInertia: "Инерционен момент", appInternalForce: "Вътрешни усилия", appPlaneStress: "Равнинно напрегнато състояние", appPlaneStrain: "Равнинна деформация", appBending: "Чисто огъване", appEccentricity: "Ексцентрицитет", appShear: "Огъване с срязване", appTorsion: "Усукване",
+        // Açılış ekranı
+        startupTitle: "Изберете модел", startupSubtitle: "Започнете с готов пример, отворете файл или създайте нов модел", startupNew: "Нов модел", startupOpen: "Отвори", startupPresets: "ГОТОВИ МОДЕЛИ", startupHide: "Не показвай отново", startupClose: "Затвори",
+        preset_rect: "Правоъгълно сечение", presetDesc_rect: "100 × 200 · Ix = 4·Iy", preset_tee: "Т-сечение", presetDesc_tee: "Центърът на тежестта се измества", preset_ibeam: "I-профил", presetDesc_ibeam: "Силна и слаба ос",
+        preset_angle: "L-ъглов профил", presetDesc_angle: "100 × 60 × 10 · Ixy ≠ 0", preset_half: "Полукръг", presetDesc_half: "r = 60 · ȳ = 4r/3π",
         modeTitle: "РЕЖИМ НА ИЗЧИСЛЕНИЕ", modeAtalet: "Момент на инерция", modeEgilme: "Огъване", modeDisMerkezlik: "Ексцентрицитет",
         drawingTools: "ИНСТРУМЕНТИ ЗА ЧЕРТАНЕ", elementLists: "ЕЛЕМЕНТИ", loadsTitle: "НАТОВАРВАНИЯ", momentTitle: "ОГЪВАЩ МОМЕНТ",
         visualization: "ВИЗУАЛНИ НАСТРОЙКИ", layout: "ОФОРМЛЕНИЕ НА СТРАНИЦА", sectionDrawing: "ЧЕРТЕЖ НА СЕЧЕНИЕ",
@@ -1256,6 +1376,12 @@ const translations = {
     },
 
     sl: {
+        // vetin uygulama değiştirici
+        appsMenu: "Aplikacije vetin", appMomentOfInertia: "Vztrajnostni moment", appInternalForce: "Notranje sile", appPlaneStress: "Ravninsko napetostno stanje", appPlaneStrain: "Ravninsko deformacijsko stanje", appBending: "Enostavni upogib", appEccentricity: "Ekscentričnost", appShear: "Upogib s strigom", appTorsion: "Torzija",
+        // Açılış ekranı
+        startupTitle: "Izberite model", startupSubtitle: "Začnite s pripravljenim primerom, odprite datoteko ali ustvarite nov model", startupNew: "Nov model", startupOpen: "Odpri", startupPresets: "PRIPRAVLJENI MODELI", startupHide: "Ne prikaži več", startupClose: "Zapri",
+        preset_rect: "Pravokotni prerez", presetDesc_rect: "100 × 200 · Ix = 4·Iy", preset_tee: "T-prerez", presetDesc_tee: "Težišče se premakne", preset_ibeam: "I-profil", presetDesc_ibeam: "Močna in šibka os",
+        preset_angle: "L-kotnik", presetDesc_angle: "100 × 60 × 10 · Ixy ≠ 0", preset_half: "Polkrog", presetDesc_half: "r = 60 · ȳ = 4r/3π",
         modeTitle: "NAČIN IZRAČUNA", modeAtalet: "Vztrajnostni moment", modeEgilme: "Upogib", modeDisMerkezlik: "Ekscentričnost",
         drawingTools: "ORODJA ZA RISANJE", elementLists: "ELEMENTI", loadsTitle: "OBTEŽBA", momentTitle: "UPOGIBNI MOMENT",
         visualization: "VIZUALNE NASTAVITVE", layout: "POSTAVITEV STRANI", sectionDrawing: "RISANJE PREREZA",
@@ -1304,6 +1430,12 @@ const translations = {
     },
 
     sq: {
+        // vetin uygulama değiştirici
+        appsMenu: "Aplikacionet vetin", appMomentOfInertia: "Momenti i inercisë", appInternalForce: "Forcat e brendshme", appPlaneStress: "Sforcimi plan", appPlaneStrain: "Deformimi plan", appBending: "Përkulja e thjeshtë", appEccentricity: "Ekscentriciteti", appShear: "Përkulja me prerje", appTorsion: "Përdredhja",
+        // Açılış ekranı
+        startupTitle: "Zgjidhni një model", startupSubtitle: "Filloni me një shembull të gatshëm, hapni një skedar ose krijoni një model të ri", startupNew: "Model i ri", startupOpen: "Hap", startupPresets: "MODELE TË GATSHME", startupHide: "Mos e shfaq më", startupClose: "Mbyll",
+        preset_rect: "Seksion drejtkëndor", presetDesc_rect: "100 × 200 · Ix = 4·Iy", preset_tee: "Seksion T", presetDesc_tee: "Qendra e rëndesës zhvendoset", preset_ibeam: "Profil I", presetDesc_ibeam: "Bosht i fortë dhe bosht i dobët",
+        preset_angle: "Kënd L", presetDesc_angle: "100 × 60 × 10 · Ixy ≠ 0", preset_half: "Gjysmërreth", presetDesc_half: "r = 60 · ȳ = 4r/3π",
         modeTitle: "MODALITETI I LLOGARITJES", modeAtalet: "Momenti i inercisë", modeEgilme: "Përkulje", modeDisMerkezlik: "Ekscentriciteti",
         drawingTools: "MJETE VIZATIMI", elementLists: "ELEMENTET", loadsTitle: "NGARKESA", momentTitle: "MOMENTI I PËRKULJES",
         visualization: "CILËSIMET VIZUALE", layout: "PARAQITJA E FAQES", sectionDrawing: "VIZATIM SEKSIONI",
@@ -1352,6 +1484,12 @@ const translations = {
     },
 
     hy: {
+        // vetin uygulama değiştirici
+        appsMenu: "vetin հավելվածներ", appMomentOfInertia: "Իներցիայի մոմենտ", appInternalForce: "Ներքին ուժեր", appPlaneStress: "Հարթ լարվածություն", appPlaneStrain: "Հարթ դեֆորմացիա", appBending: "Պարզ ծռում", appEccentricity: "Էքսցենտրիսիտետ", appShear: "Ծռում և սահք", appTorsion: "Ոլորում",
+        // Açılış ekranı
+        startupTitle: "Ընտրեք մոդել", startupSubtitle: "Սկսեք պատրաստի օրինակից, բացեք ֆայլ կամ ստեղծեք նոր մոդել", startupNew: "Նոր մոդել", startupOpen: "Բացել", startupPresets: "ՊԱՏՐԱՍՏԻ ՄՈԴԵԼՆԵՐ", startupHide: "Այլևս ցույց չտալ", startupClose: "Փակել",
+        preset_rect: "Ուղղանկյուն կտրվածք", presetDesc_rect: "100 × 200 · Ix = 4·Iy", preset_tee: "T կտրվածք", presetDesc_tee: "Ծանրության կենտրոնը շեղվում է", preset_ibeam: "I պրոֆիլ", presetDesc_ibeam: "Ուժեղ և թույլ առանցք",
+        preset_angle: "L անկյունակ", presetDesc_angle: "100 × 60 × 10 · Ixy ≠ 0", preset_half: "Կիսաշրջան", presetDesc_half: "r = 60 · ȳ = 4r/3π",
         modeTitle: "ՀԱՇՎԱՐԿԻ ՌԵԺԻՄ", modeAtalet: "Իներցիայի պահ", modeEgilme: "Ծռում", modeDisMerkezlik: "Էքսցենտրիկություն",
         drawingTools: "ԳԾԱԳՐԻ ԳՈՐԾԻՔՆԵՐ", elementLists: "ՏԱՐՐԵՐ", loadsTitle: "ԲԵՌԵՐ", momentTitle: "ԾՌՈՂ ՊԱՀ",
         visualization: "ՏԵՍՈՂԱԿԱՆ ԿԱՐԳԱԲԵՐՈՒՄՆԵՐ", layout: "ԷՋԻ ԴԱՍԱՎՈՐՈՒԹՅՈՒՆ", sectionDrawing: "ԿՏՐՎԱԾՔԻ ԳԾԱԳՐՈՒԹՅՈՒՆ",
@@ -1400,6 +1538,12 @@ const translations = {
     },
 
     ka: {
+        // vetin uygulama değiştirici
+        appsMenu: "vetin აპლიკაციები", appMomentOfInertia: "ინერციის მომენტი", appInternalForce: "შინაგანი ძალები", appPlaneStress: "ბრტყელი დაძაბულობა", appPlaneStrain: "ბრტყელი დეფორმაცია", appBending: "მარტივი ღუნვა", appEccentricity: "ექსცენტრისიტეტი", appShear: "ღუნვა ძვრით", appTorsion: "გრეხა",
+        // Açılış ekranı
+        startupTitle: "აირჩიეთ მოდელი", startupSubtitle: "დაიწყეთ მზა მაგალითით, გახსენით ფაილი ან შექმენით ახალი მოდელი", startupNew: "ახალი მოდელი", startupOpen: "გახსნა", startupPresets: "მზა მოდელები", startupHide: "აღარ აჩვენო", startupClose: "დახურვა",
+        preset_rect: "მართკუთხა კვეთი", presetDesc_rect: "100 × 200 · Ix = 4·Iy", preset_tee: "T კვეთი", presetDesc_tee: "სიმძიმის ცენტრი გადაინაცვლებს", preset_ibeam: "I პროფილი", presetDesc_ibeam: "ძლიერი და სუსტი ღერძი",
+        preset_angle: "L კუთხოვანა", presetDesc_angle: "100 × 60 × 10 · Ixy ≠ 0", preset_half: "ნახევარწრე", presetDesc_half: "r = 60 · ȳ = 4r/3π",
         modeTitle: "გამოთვლის რეჟიმი", modeAtalet: "ინერციის მომენტი", modeEgilme: "მოხრა", modeDisMerkezlik: "ექსცენტრიციტეტი",
         drawingTools: "ხაზვის ხელსაწყოები", elementLists: "ელემენტები", loadsTitle: "დატვირთვები", momentTitle: "მოხრის მომენტი",
         visualization: "ვიზუალური პარამეტრები", layout: "გვერდის განლაგება", sectionDrawing: "კვეთის ნახაზი",
@@ -1448,6 +1592,12 @@ const translations = {
     },
 
     ne: {
+        // vetin uygulama değiştirici
+        appsMenu: "vetin एपहरू", appMomentOfInertia: "जडत्व आघूर्ण", appInternalForce: "आन्तरिक बलहरू", appPlaneStress: "समतल प्रतिबल", appPlaneStrain: "समतल विकृति", appBending: "सरल बङ्कन", appEccentricity: "उत्केन्द्रता", appShear: "अपरूपण र बङ्कन", appTorsion: "मरोड",
+        // Açılış ekranı
+        startupTitle: "एउटा मोडेल छान्नुहोस्", startupSubtitle: "तयार उदाहरणबाट सुरु गर्नुहोस्, फाइल खोल्नुहोस् वा नयाँ मोडेल बनाउनुहोस्", startupNew: "नयाँ मोडेल", startupOpen: "खोल्नुहोस्", startupPresets: "तयार मोडेलहरू", startupHide: "फेरि नदेखाउनुहोस्", startupClose: "बन्द गर्नुहोस्",
+        preset_rect: "आयताकार खण्ड", presetDesc_rect: "100 × 200 · Ix = 4·Iy", preset_tee: "T खण्ड", presetDesc_tee: "केन्द्रक सर्छ", preset_ibeam: "I-धरन", presetDesc_ibeam: "सबल र दुर्बल अक्ष",
+        preset_angle: "L-कोण", presetDesc_angle: "100 × 60 × 10 · Ixy ≠ 0", preset_half: "अर्धवृत्त", presetDesc_half: "r = 60 · ȳ = 4r/3π",
         modeTitle: "गणना मोड", modeAtalet: "जड्त्व क्षण", modeEgilme: "बंकाइ", modeDisMerkezlik: "उत्केन्द्रता",
         drawingTools: "रेखाचित्र उपकरणहरू", elementLists: "तत्वहरू", loadsTitle: "भारहरू", momentTitle: "बंकाइ क्षण",
         visualization: "दृश्य सेटिङ", layout: "पृष्ठ लेआउट", sectionDrawing: "खण्ड रेखाचित्र",
@@ -1496,6 +1646,12 @@ const translations = {
     },
 
     id: {
+        // vetin uygulama değiştirici
+        appsMenu: "Aplikasi vetin", appMomentOfInertia: "Momen inersia", appInternalForce: "Gaya dalam", appPlaneStress: "Tegangan bidang", appPlaneStrain: "Regangan bidang", appBending: "Lentur sederhana", appEccentricity: "Eksentrisitas", appShear: "Lentur dan geser", appTorsion: "Torsi",
+        // Açılış ekranı
+        startupTitle: "Pilih Model", startupSubtitle: "Mulai dari contoh siap pakai, buka file, atau buat model baru", startupNew: "Model Baru", startupOpen: "Buka", startupPresets: "MODEL SIAP PAKAI", startupHide: "Jangan tampilkan lagi", startupClose: "Tutup",
+        preset_rect: "Penampang persegi panjang", presetDesc_rect: "100 × 200 · Ix = 4·Iy", preset_tee: "Penampang T", presetDesc_tee: "Titik berat bergeser", preset_ibeam: "Profil I", presetDesc_ibeam: "Sumbu kuat dan sumbu lemah",
+        preset_angle: "Siku L", presetDesc_angle: "100 × 60 × 10 · Ixy ≠ 0", preset_half: "Setengah lingkaran", presetDesc_half: "r = 60 · ȳ = 4r/3π",
         modeTitle: "MODE PERHITUNGAN", modeAtalet: "Momen Inersia", modeEgilme: "Lentur", modeDisMerkezlik: "Eksentrisitas",
         drawingTools: "ALAT GAMBAR", elementLists: "ELEMEN", loadsTitle: "BEBAN", momentTitle: "MOMEN LENTUR",
         visualization: "PENGATURAN VISUAL", layout: "TATA LETAK", sectionDrawing: "GAMBAR PENAMPANG",
@@ -1544,6 +1700,12 @@ const translations = {
     },
 
     tl: {
+        // vetin uygulama değiştirici
+        appsMenu: "Mga App ng vetin", appMomentOfInertia: "Sandali ng Inertia", appInternalForce: "Panloob na Puwersa", appPlaneStress: "Plane Stress", appPlaneStrain: "Plane Strain", appBending: "Simpleng Pagbaluktot", appEccentricity: "Eksentrisidad", appShear: "Shear at Pagbaluktot", appTorsion: "Torsyon",
+        // Açılış ekranı
+        startupTitle: "Pumili ng Modelo", startupSubtitle: "Magsimula sa handang halimbawa, magbukas ng file, o gumawa ng bagong modelo", startupNew: "Bagong Modelo", startupOpen: "Buksan", startupPresets: "MGA HANDANG MODELO", startupHide: "Huwag nang ipakita", startupClose: "Isara",
+        preset_rect: "Parihabang Seksyon", presetDesc_rect: "100 × 200 · Ix = 4·Iy", preset_tee: "T na Seksyon", presetDesc_tee: "Lumilipat ang sentroid", preset_ibeam: "I-Beam", presetDesc_ibeam: "Malakas at mahinang axis",
+        preset_angle: "L na Anggulo", presetDesc_angle: "100 × 60 × 10 · Ixy ≠ 0", preset_half: "Kalahating Bilog", presetDesc_half: "r = 60 · ȳ = 4r/3π",
         modeTitle: "MODE NG PAGKALKULA", modeAtalet: "Sandali ng Inertia", modeEgilme: "Baluktot", modeDisMerkezlik: "Eksentrisidad",
         drawingTools: "MGA KASANGKAPAN SA PAGGUHIT", elementLists: "MGA ELEMENTO", loadsTitle: "MGA KARGA", momentTitle: "SANDALI NG BALUKTOT",
         visualization: "MGA SETTING NG VISUAL", layout: "LAYOUT NG PAHINA", sectionDrawing: "GUHIT NG SEKSYON",
@@ -1592,6 +1754,12 @@ const translations = {
     },
 
     my: {
+        // vetin uygulama değiştirici
+        appsMenu: "vetin အက်ပ်များ", appMomentOfInertia: "အင်နာရှာမိုမင့်", appInternalForce: "အတွင်းအားများ", appPlaneStress: "ပြင်ညီဖိအား", appPlaneStrain: "ပြင်ညီပုံပျက်မှု", appBending: "ရိုးရှင်းသော ကွေးညွှတ်မှု", appEccentricity: "ဗဟိုချော်မှု", appShear: "ညှပ်ဖြတ်နှင့် ကွေးညွှတ်မှု", appTorsion: "လိမ်ခြင်း",
+        // Açılış ekranı
+        startupTitle: "မော်ဒယ်တစ်ခု ရွေးပါ", startupSubtitle: "အသင့်ပါ ဥပမာဖြင့် စတင်ပါ၊ ဖိုင်ဖွင့်ပါ သို့မဟုတ် မော်ဒယ်အသစ် ဖန်တီးပါ", startupNew: "မော်ဒယ်အသစ်", startupOpen: "ဖွင့်ရန်", startupPresets: "အသင့်ပါ မော်ဒယ်များ", startupHide: "နောက်ထပ် မပြပါနှင့်", startupClose: "ပိတ်ရန်",
+        preset_rect: "စတုဂံ ကြားဖြတ်", presetDesc_rect: "100 × 200 · Ix = 4·Iy", preset_tee: "T ကြားဖြတ်", presetDesc_tee: "ဗဟိုချက် ရွေ့သည်", preset_ibeam: "I ကြားဖြတ်", presetDesc_ibeam: "အားကောင်း နှင့် အားနည်း ဝင်ရိုး",
+        preset_angle: "L ထောင့်သံ", presetDesc_angle: "100 × 60 × 10 · Ixy ≠ 0", preset_half: "တစ်ဝက်စက်ဝိုင်း", presetDesc_half: "r = 60 · ȳ = 4r/3π",
         modeTitle: "တွက်ချက်မှုပုံစံ", modeAtalet: "မိုမင်းတာ အင်နာရှိယာ", modeEgilme: "ကွေးညွတ်မှု", modeDisMerkezlik: "နေရာမပြည့်မှု",
         drawingTools: "ပုံဆွဲကိရိယာများ", elementLists: "အစိတ်အပိုင်းများ", loadsTitle: "ဝန်များ", momentTitle: "ကွေးညွတ်မှု မိုမင်းတာ",
         visualization: "မြင်ကွင်းဆက်တင်", layout: "စာမျက်နှာ အပြင်အဆင်", sectionDrawing: "ကြားဖြတ် ပုံဆွဲ",
@@ -1640,6 +1808,12 @@ const translations = {
     },
 
     th: {
+        // vetin uygulama değiştirici
+        appsMenu: "แอป vetin", appMomentOfInertia: "โมเมนต์ความเฉื่อย", appInternalForce: "แรงภายใน", appPlaneStress: "ความเค้นระนาบ", appPlaneStrain: "ความเครียดระนาบ", appBending: "การดัดอย่างง่าย", appEccentricity: "การเยื้องศูนย์", appShear: "การดัดและแรงเฉือน", appTorsion: "การบิด",
+        // Açılış ekranı
+        startupTitle: "เลือกโมเดล", startupSubtitle: "เริ่มจากตัวอย่างสำเร็จรูป เปิดไฟล์ หรือสร้างโมเดลใหม่", startupNew: "โมเดลใหม่", startupOpen: "เปิด", startupPresets: "โมเดลตัวอย่าง", startupHide: "ไม่ต้องแสดงอีก", startupClose: "ปิด",
+        preset_rect: "หน้าตัดสี่เหลี่ยมผืนผ้า", presetDesc_rect: "100 × 200 · Ix = 4·Iy", preset_tee: "หน้าตัดรูปตัว T", presetDesc_tee: "จุดเซนทรอยด์เลื่อน", preset_ibeam: "หน้าตัดรูปตัว I", presetDesc_ibeam: "แกนแข็งและแกนอ่อน",
+        preset_angle: "เหล็กฉากรูปตัว L", presetDesc_angle: "100 × 60 × 10 · Ixy ≠ 0", preset_half: "ครึ่งวงกลม", presetDesc_half: "r = 60 · ȳ = 4r/3π",
         modeTitle: "โหมดการคำนวณ", modeAtalet: "โมเมนต์ความเฉื่อย", modeEgilme: "การดัด", modeDisMerkezlik: "ความเยื้องศูนย์",
         drawingTools: "เครื่องมือวาด", elementLists: "องค์ประกอบ", loadsTitle: "ภาระ", momentTitle: "โมเมนต์ดัด",
         visualization: "การตั้งค่าภาพ", layout: "รูปแบบหน้า", sectionDrawing: "การวาดหน้าตัด",
@@ -1688,6 +1862,12 @@ const translations = {
     },
 
     uz: {
+        // vetin uygulama değiştirici
+        appsMenu: "vetin ilovalari", appMomentOfInertia: "Inersiya momenti", appInternalForce: "Ichki kuchlar", appPlaneStress: "Tekis kuchlanish", appPlaneStrain: "Tekis deformatsiya", appBending: "Oddiy egilish", appEccentricity: "Ekssentrisitet", appShear: "Kesuvchi kuchli egilish", appTorsion: "Buralish",
+        // Açılış ekranı
+        startupTitle: "Modelni tanlang", startupSubtitle: "Tayyor misoldan boshlang, fayl oching yoki yangi model yarating", startupNew: "Yangi model", startupOpen: "Ochish", startupPresets: "TAYYOR MODELLAR", startupHide: "Boshqa ko'rsatilmasin", startupClose: "Yopish",
+        preset_rect: "To'rtburchak kesim", presetDesc_rect: "100 × 200 · Ix = 4·Iy", preset_tee: "T kesim", presetDesc_tee: "Og'irlik markazi siljiydi", preset_ibeam: "I profil", presetDesc_ibeam: "Kuchli va kuchsiz o'q",
+        preset_angle: "L burchak", presetDesc_angle: "100 × 60 × 10 · Ixy ≠ 0", preset_half: "Yarim doira", presetDesc_half: "r = 60 · ȳ = 4r/3π",
         modeTitle: "HISOBLASH REJIMI", modeAtalet: "Inersiya Momenti", modeEgilme: "Egilish", modeDisMerkezlik: "Ekssentrisitet",
         drawingTools: "CHIZISH VOSITALARI", elementLists: "ELEMENTLAR", loadsTitle: "YUKLAR", momentTitle: "EGILISH MOMENTI",
         visualization: "VIZUAL SOZLAMALAR", layout: "SAHIFA TARTIBI", sectionDrawing: "KESIM CHIZMASI",
@@ -1736,6 +1916,12 @@ const translations = {
     },
 
     dz: {
+        // vetin uygulama değiştirici
+        appsMenu: "vetin གློག་རིམ།", appMomentOfInertia: "འགུལ་མེད་བར་གྱི་ཆ།", appInternalForce: "ནང་ཤུགས་ཚུ།", appPlaneStress: "ངོས་ཐང་ཐེབས་ཤུགས།", appPlaneStrain: "ངོས་ཐང་འགྱུར་བ།", appBending: "གུག་སྒྲིལ་སྟབས་བདེ།", appEccentricity: "ལྟེ་བ་མིན་མི།", appShear: "གཅོད་ཤུགས་དང་གུག་སྒྲིལ།", appTorsion: "བཙིར་སྒྲིལ།",
+        // Açılış ekranı
+        startupTitle: "དཔེ་གཞི་ཅིག་གདམ་ཁ་རྐྱབ།", startupSubtitle: "གྲ་སྒྲིག་ཡོད་པའི་དཔེ་ཅིག་ལས་འགོ་བཙུགས། ཡིག་སྣོད་ཁ་ཕྱེ། ཡང་ན་དཔེ་གཞི་གསརཔ་བཟོ།", startupNew: "དཔེ་གཞི་གསརཔ།", startupOpen: "ཁ་ཕྱེ།", startupPresets: "གྲ་སྒྲིག་ཡོད་པའི་དཔེ་གཞི།", startupHide: "ལོག་སྟོན་ནི་མེད།", startupClose: "ཁ་བསྡམ།",
+        preset_rect: "གྲུ་བཞིའི་དྲས་ཆ།", presetDesc_rect: "100 × 200 · Ix = 4·Iy", preset_tee: "T དྲས་ཆ།", presetDesc_tee: "ལྟེ་བ་སྤོ་འགྱོཝ།", preset_ibeam: "I དྲས་ཆ།", presetDesc_ibeam: "ཞར་ཤུགས་ཅན་དང་ཤུགས་ཆུང་།",
+        preset_angle: "L གྲུ་ཟུར།", presetDesc_angle: "100 × 60 × 10 · Ixy ≠ 0", preset_half: "ཕྱེད་འཁོར།", presetDesc_half: "r = 60 · ȳ = 4r/3π",
         modeTitle: "རྩིས་ཀྱི་ཐབས་ལམ།", modeAtalet: "འགུལ་མེད་བར་གྱི་ཆ།", modeEgilme: "གུག་སྒྲིལ།", modeDisMerkezlik: "ལྟེ་བ་མིན་མི།",
         drawingTools: "རིས་མཛུབ་མཐིལ།", elementLists: "ཆ་ཤས་ཚུ།", loadsTitle: "འབེབས་ཚད།", momentTitle: "གུག་སྒྲིལ་ཆ།",
         visualization: "མཐོང་སྣང་སྒྲིག་བཀོད།", layout: "ཤོག་ལེབ་སྒྲིག་བཀོད།", sectionDrawing: "དཔར་རིས་གཅོད་ལས།",
@@ -1784,6 +1970,12 @@ const translations = {
     },
 
     tg: {
+        // vetin uygulama değiştirici
+        appsMenu: "Барномаҳои vetin", appMomentOfInertia: "Моменти инерсия", appInternalForce: "Қувваҳои дохилӣ", appPlaneStress: "Шиддати ҳамворӣ", appPlaneStrain: "Деформатсияи ҳамворӣ", appBending: "Хамшавии содда", appEccentricity: "Эксентриситет", appShear: "Хамшавӣ бо буриш", appTorsion: "Тобхӯрӣ",
+        // Açılış ekranı
+        startupTitle: "Моделро интихоб кунед", startupSubtitle: "Аз намунаи тайёр оғоз кунед, файлро кушоед ё модели нав созед", startupNew: "Модели нав", startupOpen: "Кушодан", startupPresets: "МОДЕЛҲОИ ТАЙЁР", startupHide: "Дигар нишон надиҳед", startupClose: "Пӯшидан",
+        preset_rect: "Мақтаи росткунҷа", presetDesc_rect: "100 × 200 · Ix = 4·Iy", preset_tee: "Мақтаи T", presetDesc_tee: "Маркази вазнинӣ ҷой иваз мекунад", preset_ibeam: "Профили I", presetDesc_ibeam: "Меҳвари қавӣ ва заиф",
+        preset_angle: "Кунҷаи L", presetDesc_angle: "100 × 60 × 10 · Ixy ≠ 0", preset_half: "Нимдоира", presetDesc_half: "r = 60 · ȳ = 4r/3π",
         modeTitle: "РЕЖИМИ ҲИСОБ", modeAtalet: "Лаҳзаи Инерсия", modeEgilme: "Хамшавӣ", modeDisMerkezlik: "Эксентриситет",
         drawingTools: "АСБОБҲОИ РАСМ", elementLists: "УНСУРҲО", loadsTitle: "БОРҲО", momentTitle: "ЛАҲЗАИ ХАМШАВӢ",
         visualization: "ТАНЗИМОТИ ВИЗУАЛӢ", layout: "ТАРТИБИ САҲИФА", sectionDrawing: "РАСМИ МАҚТА",
@@ -1832,6 +2024,12 @@ const translations = {
     },
 
     ky: {
+        // vetin uygulama değiştirici
+        appsMenu: "vetin колдонмолору", appMomentOfInertia: "Инерция моменти", appInternalForce: "Ички күчтөр", appPlaneStress: "Тегиз чыңалуу", appPlaneStrain: "Тегиз деформация", appBending: "Жөнөкөй ийилүү", appEccentricity: "Эксцентриситет", appShear: "Кесүү менен ийилүү", appTorsion: "Буралуу",
+        // Açılış ekranı
+        startupTitle: "Моделди тандаңыз", startupSubtitle: "Даяр мисалдан баштаңыз, файл ачыңыз же жаңы модель түзүңүз", startupNew: "Жаңы модель", startupOpen: "Ачуу", startupPresets: "ДАЯР МОДЕЛДЕР", startupHide: "Кайра көрсөтпөө", startupClose: "Жабуу",
+        preset_rect: "Тик бурчтуу кесим", presetDesc_rect: "100 × 200 · Ix = 4·Iy", preset_tee: "T кесим", presetDesc_tee: "Оордук борбору жылат", preset_ibeam: "I профиль", presetDesc_ibeam: "Күчтүү жана алсыз огу",
+        preset_angle: "L бурчтук", presetDesc_angle: "100 × 60 × 10 · Ixy ≠ 0", preset_half: "Жарым чеңбер", presetDesc_half: "r = 60 · ȳ = 4r/3π",
         modeTitle: "ЭСЕПТӨӨ РЕЖИМИ", modeAtalet: "Инерция Моменти", modeEgilme: "Ийилүү", modeDisMerkezlik: "Эксцентриситет",
         drawingTools: "ТАРТУУ КУРАЛДАРЫ", elementLists: "ЭЛЕМЕНТТЕР", loadsTitle: "ЖҮКТӨР", momentTitle: "ИЙИЛҮҮ МОМЕНТИ",
         visualization: "ВИЗУАЛДЫК ЖӨНДӨӨЛӨР", layout: "БЕТ АЯНТЫ", sectionDrawing: "КЕСИМИНИН СҮРӨТҮ",

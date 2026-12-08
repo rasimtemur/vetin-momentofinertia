@@ -219,17 +219,43 @@ let calc = {
     IxyRot: 0
 };
 
+// localStorage'a erişim yalnız "dolu mu" sorusu değildir: gizli sekmede, gömülü
+// webview'de ve site verisi kapalı tarayıcıda ERİŞİMİN KENDİSİ istisna atar.
+// Tema okuması init()'in İLK işi olduğundan sarılmamış bir çağrı uygulamanın hiç
+// açılmamasına yol açar; bütün tercihler bu iki kapıdan geçer.
+function prefGet(key, fallback) {
+    try {
+        const v = localStorage.getItem(key);
+        return (v === null) ? (fallback !== undefined ? fallback : null) : v;
+    } catch (e) {
+        return fallback !== undefined ? fallback : null;
+    }
+}
+
+function prefSet(key, value) {
+    try { localStorage.setItem(key, value); return true; } catch (e) { return false; }
+}
+
+// Tema anahtarı bilerek ön eksizdir: Vetin uygulamaları aynı origin'de tek bir
+// tema tercihini paylaşır.
+const THEME_KEY = 'theme';
+
 // === TEMA YÖNETİMİ ===
 function updateThemeSubmenuActive() {
-    const currentTheme = localStorage.getItem('theme') || 'light';
+    const currentTheme = prefGet(THEME_KEY, 'light');
     ['light', 'dark', 'blueprint'].forEach(t => {
         const btn = document.getElementById('submenu-theme-' + t);
         if (btn) btn.classList.toggle('active', t === currentTheme);
     });
 }
 
+function closeSettingsMenu() {
+    const m = document.getElementById('settingsMenuLeft');
+    if (m) m.classList.remove('show');
+}
+
 function initTheme() {
-    const savedTheme = localStorage.getItem('theme') || 'light';
+    const savedTheme = prefGet(THEME_KEY, 'light');
     setTheme(savedTheme, false);
 
     const settingsMenuBtn = document.getElementById('settings-menu-toggle-left');
@@ -238,6 +264,10 @@ function initTheme() {
         settingsMenuBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             settingsMenu.classList.toggle('show');
+            // stopPropagation belge dinleyicisini atladığından uygulama menüsü elle kapanır
+            document.getElementById('appSwitcherMenu')?.classList.remove('show');
+            document.getElementById('btnAppSwitcher')?.setAttribute('aria-expanded', 'false');
+            document.getElementById('left-panel')?.classList.remove('app-menu-open');
         });
         document.addEventListener('click', (e) => {
             if (!settingsMenu.contains(e.target) && e.target !== settingsMenuBtn) {
@@ -270,9 +300,38 @@ function initTheme() {
     updateThemeSubmenuActive();
 }
 
+// vetin uygulamaları arası geçiş menüsü (logonun yanındaki 3×3 simge).
+// Kutucuklar düz bağlantıdır; burada yalnız aç/kapa ve klavye erişimi var.
+function initAppSwitcher() {
+    const btn = document.getElementById('btnAppSwitcher');
+    const menu = document.getElementById('appSwitcherMenu');
+    if (!btn || !menu) return;
+    const setOpen = (open) => {
+        menu.classList.toggle('show', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        // Menü tuvalin üstüne taşar; sol panelin yığın düzeyi araç çubuğunun altında kalıyordu
+        document.getElementById('left-panel')?.classList.toggle('app-menu-open', open);
+    };
+    btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = !menu.classList.contains('show');
+        setOpen(open);
+        if (open) closeSettingsMenu();
+    });
+    document.addEventListener('click', (e) => {
+        if (menu.classList.contains('show') && !menu.contains(e.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && menu.classList.contains('show')) {
+            setOpen(false);
+            btn.focus();
+        }
+    });
+}
+
 function setTheme(theme, shouldRedraw = true) {
     document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('theme', theme);
+    prefSet(THEME_KEY, theme);
     updateThemeSubmenuActive();
 
     if (shouldRedraw) {
@@ -280,6 +339,7 @@ function setTheme(theme, shouldRedraw = true) {
             if (typeof draw === 'function') draw();
             if (typeof window.update3DVisualization === 'function') window.update3DVisualization();
             if (typeof window.update3DTheme === 'function') window.update3DTheme();
+            if (isStartupOpen()) renderStartupPresets();
         }, 0);
     }
 }
@@ -376,9 +436,16 @@ function getCanvasColors() {
     }
 }
 
+// Eksen renkleri temadan bağımsızdır (tuvalde her temada aynı); açılış ekranının
+// kart görselleri de bunları kullanır, böylece kart tuvaldeki kesitle aynı görünür.
+const AXIS_X_COLOR = '#000080';
+const AXIS_Y_COLOR = '#008000';
+const PRINCIPAL_AXIS_COLOR = '#F27179';
+
 // === BAŞLATMA ===
 function init() {
     initTheme();
+    initAppSwitcher();
 
     // Bu sayfa sadece Atalet Momenti modundadır
     {
@@ -422,9 +489,12 @@ function init() {
     }
 
     // Boyutları hesapla ve çiz
+    // Açılış ekranı tuval ölçüldükten SONRA açılır: hazır model seçilince
+    // fitToScreen() doğru canvas boyutuyla çalışsın
     setTimeout(() => {
         resizeCanvas();
         updateAll();
+        initStartupModal();
     }, 50);
 }
 
@@ -2014,6 +2084,40 @@ function openProject() {
 
 
 
+// Proje verisini duruma uygular. Dosya açma ile açılış ekranındaki hazır modeller
+// AYNI yoldan geçer: hazır model de bir proje verisidir, ayrı bir yükleyicisi olsaydı
+// dosya biçimine eklenen bir alan orada sessizce unutulurdu.
+function loadProjectData(data) {
+    if (data.rectangles) rectangles = data.rectangles;
+    if (data.points) points = data.points;
+    if (data.circles) circles = data.circles;
+    if (data.holes) holes = data.holes;
+    if (data.gridSpacing) {
+        gridSpacing = data.gridSpacing;
+        const tbGridSize = document.getElementById('tbGridSize');
+        if (tbGridSize) tbGridSize.value = gridSpacing;
+    }
+    if (data.viewState) viewState = data.viewState;
+
+    if (data.inputs) {
+        if (data.inputs.tbMoment) inputs.tbMoment.value = data.inputs.tbMoment;
+        if (data.inputs.tbMomentAngle) {
+            inputs.tbMomentAngle.value = data.inputs.tbMomentAngle;
+            inputs.trackBarMomentAngle.value = data.inputs.tbMomentAngle;
+        }
+        if (data.inputs.tbForce) inputs.tbForce.value = data.inputs.tbForce;
+    }
+
+    // Eski seçim yeni dizilerde başka bir elemanı (ya da hiçbirini) gösterir
+    selectedElement = null;
+
+    updateRectangleList();
+    updatePointList();
+    updateAll();
+
+    if (statusLabel) statusLabel.textContent = t('statusReady');
+}
+
 function handleFileSelect(event) {
     const file = event.target.files[0];
     if (!file) return;
@@ -2021,37 +2125,7 @@ function handleFileSelect(event) {
     const reader = new FileReader();
     reader.onload = function(e) {
         try {
-            const data = JSON.parse(e.target.result);
-            
-            // Update global variables
-            if (data.rectangles) rectangles = data.rectangles;
-            if (data.points) points = data.points;
-            if (data.circles) circles = data.circles;
-            if (data.holes) holes = data.holes;
-            if (data.gridSpacing) {
-                gridSpacing = data.gridSpacing;
-                const tbGridSize = document.getElementById('tbGridSize');
-                if (tbGridSize) tbGridSize.value = gridSpacing;
-            }
-            if (data.viewState) viewState = data.viewState;
-            
-            // Update input elements
-            if (data.inputs) {
-                if (data.inputs.tbMoment) inputs.tbMoment.value = data.inputs.tbMoment;
-                if (data.inputs.tbMomentAngle) {
-                    inputs.tbMomentAngle.value = data.inputs.tbMomentAngle;
-                    inputs.trackBarMomentAngle.value = data.inputs.tbMomentAngle;
-                }
-                if (data.inputs.tbForce) inputs.tbForce.value = data.inputs.tbForce;
-            }
-
-            // Refresh UI
-            updateRectangleList();
-            updatePointList();
-            updateAll();
-            
-            if (statusLabel) statusLabel.textContent = t('statusReady');
-
+            loadProjectData(JSON.parse(e.target.result));
         } catch (err) {
             console.error("Error parsing project file:", err);
             alert("Dosya okuma hatası!");
@@ -2062,6 +2136,282 @@ function handleFileSelect(event) {
         }
     };
     reader.readAsText(file);
+}
+
+// === AÇILIŞ EKRANI (HAZIR MODELLER) ===
+// Uygulama boş bir tuvalle açıldığında ne yapılacağı belli olmuyordu. Açılışta bir
+// seçim ekranı çıkar: yeni model, dosya aç ya da hazır bir örnek.
+//
+// Örnekler birbirinden AYRI bir kavramı gösterir (yalnız ölçü değişikliği değil):
+// yüksekliğin küpü (dikdörtgen), kayan ağırlık merkezi (T), malzemeyi eksenden
+// uzaklaştırmanın verimi (I), simetrisiz kesitte Ixy ve dönük asal eksenler (L),
+// eğri sınır ve 4r/3π (yarım daire). Hepsi yalnız KATI parçalardan kurulur: kesme
+// araçları arayüzden kaldırıldığı için delikli bir örnek kullanıcıca düzenlenemezdi.
+//
+// Parçalar matematik eksenlerinde (x sağa, y yukarı, mm) ve kesitin sınırlayıcı
+// kutusu orijinde ortalanarak tanımlanır; ızgaraya `presetProjectData` çevirir.
+// Kart görselleri SVG'dir ve MODELİN KENDİSİNDEN üretilir (`presetThumbSVG`);
+// elle çizilmiş resim olsaydı ölçüler değiştiğinde sessizce yalan söylerdi.
+
+const STARTUP_HIDE_KEY = 'momentofinertiaHideStartup';
+
+const STARTUP_PRESETS = [
+    {
+        id: 'rect',
+        name: 'Dikdörtgen Kesit',
+        desc: '100 × 200 · Ix = 4·Iy',
+        parts: [{ type: 'rect', x1: -50, y1: -100, x2: 50, y2: 100 }]
+    },
+    {
+        id: 'tee',
+        name: 'T Kesit',
+        desc: 'Ağırlık merkezi kayar',
+        parts: [
+            { type: 'rect', x1: -10, y1: -60, x2: 10, y2: 40 },   // gövde 20 × 100
+            { type: 'rect', x1: -60, y1: 40, x2: 60, y2: 60 }     // başlık 120 × 20
+        ]
+    },
+    {
+        id: 'ibeam',
+        name: 'I Profil',
+        desc: 'Güçlü ve zayıf eksen',
+        parts: [
+            { type: 'rect', x1: -100, y1: 130, x2: 100, y2: 150 },   // üst başlık 200 × 20
+            { type: 'rect', x1: -5, y1: -130, x2: 5, y2: 130 },      // gövde 10 × 260
+            { type: 'rect', x1: -100, y1: -150, x2: 100, y2: -130 }  // alt başlık
+        ]
+    },
+    {
+        id: 'angle',
+        name: 'L Köşebent',
+        desc: '100 × 60 × 10 · Ixy ≠ 0',
+        parts: [
+            { type: 'rect', x1: -30, y1: -50, x2: -20, y2: 50 },  // dikey kol 10 × 100
+            { type: 'rect', x1: -20, y1: -50, x2: 30, y2: -40 }   // yatay kol 50 × 10
+        ]
+    },
+    {
+        id: 'half',
+        name: 'Yarım Daire',
+        desc: 'r = 60 · ȳ = 4r/3π',
+        parts: [{ type: 'circle', cx: 0, cy: -30, r: 60, subtype: 'half-top' }]
+    }
+];
+
+// Kart metni: sözlükten (`preset_<id>` / `presetDesc_<id>`). t() eksik anahtarda
+// anahtarın kendisini döndürdüğü için, çevirisi olmayan bir dilde model tanımındaki
+// Türkçe metne düşülür — kartta "preset_rect" yazması yerine.
+function presetText(p, field) {
+    const key = (field === 'name' ? 'preset_' : 'presetDesc_') + p.id;
+    const s = t(key);
+    return s === key ? p[field] : s;
+}
+
+// Hazır modeli proje verisine çevirir. Izgarada X SOLA, Y AŞAĞI büyür (screenToGrid);
+// iki eksen birden ters döndüğü için Ixy ve φ matematik eksenlerindekiyle aynı çıkar.
+// Yarım/çeyrek daire adları (half-top, quarter-tr, …) ekrandaki yöne göredir, bu
+// yüzden çeviride değişmez. Kesit dünya merkezine konur: elle çizilen kesitler de
+// oraya düşer, eksenler ve ölçü çizgileri dünyanın dışına taşmaz.
+function presetProjectData(p) {
+    const ox = WORLD_SIZE_X / 2, oy = WORLD_SIZE_Y / 2;
+    const rects = [], circs = [];
+    p.parts.forEach(q => {
+        if (q.type === 'rect') {
+            rects.push({ x1: ox - q.x2, y1: oy - q.y2, x2: ox - q.x1, y2: oy - q.y1 });
+        } else {
+            circs.push({ type: 'circle', cx: ox - q.cx, cy: oy - q.cy, r: q.r, subtype: q.subtype || 'full' });
+        }
+    });
+    return { rectangles: rects, circles: circs, points: [], holes: [] };
+}
+
+// Kart görselinin işaretleri için kapalı formda kesit özellikleri (matematik
+// eksenlerinde). Yalnız hazır modellerin kullandığı parçalar: dikdörtgen, tam ve
+// üst yarım daire.
+function presetSectionProps(p) {
+    const items = p.parts.map(q => {
+        if (q.type === 'rect') {
+            const b = q.x2 - q.x1, h = q.y2 - q.y1;
+            return { A: b * h, cx: (q.x1 + q.x2) / 2, cy: (q.y1 + q.y2) / 2, Ix: b * h ** 3 / 12, Iy: h * b ** 3 / 12 };
+        }
+        const r = q.r;
+        if (q.subtype === 'half-top') {
+            return { A: Math.PI * r * r / 2, cx: q.cx, cy: q.cy + 4 * r / (3 * Math.PI),
+                Ix: (Math.PI / 8 - 8 / (9 * Math.PI)) * r ** 4, Iy: Math.PI * r ** 4 / 8 };
+        }
+        return { A: Math.PI * r * r, cx: q.cx, cy: q.cy, Ix: Math.PI * r ** 4 / 4, Iy: Math.PI * r ** 4 / 4 };
+    });
+    const A = items.reduce((s, q) => s + q.A, 0);
+    const xc = items.reduce((s, q) => s + q.A * q.cx, 0) / A;
+    const yc = items.reduce((s, q) => s + q.A * q.cy, 0) / A;
+    let Ix = 0, Iy = 0, Ixy = 0;
+    items.forEach(q => {
+        const dx = q.cx - xc, dy = q.cy - yc;
+        Ix += q.Ix + q.A * dy * dy;
+        Iy += q.Iy + q.A * dx * dx;
+        Ixy += q.A * dx * dy;
+    });
+    // hesaplaAtalet ile aynı açı tanımı
+    return { xc, yc, Ix, Iy, Ixy, phi: Math.atan2(-2 * Ixy, Ix - Iy) / 2 };
+}
+
+// Kart görseli: modelin kendi geometrisinden SVG. Kesit rengi tuvalin temadaki
+// renginden, eksenler tuvaldeki eksen renklerinden gelir; ağırlık merkezi ve
+// (Ixy ≠ 0 ise) asal eksenler de modelden hesaplanır.
+function presetThumbSVG(p) {
+    const W = 220, H = 120, PAD = 14;
+    const colors = getCanvasColors();
+
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    p.parts.forEach(q => {
+        if (q.type === 'rect') {
+            minX = Math.min(minX, q.x1); maxX = Math.max(maxX, q.x2);
+            minY = Math.min(minY, q.y1); maxY = Math.max(maxY, q.y2);
+        } else {
+            minX = Math.min(minX, q.cx - q.r); maxX = Math.max(maxX, q.cx + q.r);
+            minY = Math.min(minY, q.subtype === 'half-top' ? q.cy : q.cy - q.r);
+            maxY = Math.max(maxY, q.cy + q.r);
+        }
+    });
+    const s = Math.min((W - 2 * PAD) / (maxX - minX), (H - 2 * PAD) / (maxY - minY));
+    const midX = (minX + maxX) / 2, midY = (minY + maxY) / 2;
+    const sx = (x) => (W / 2 + (x - midX) * s).toFixed(1);
+    const sy = (y) => (H / 2 - (y - midY) * s).toFixed(1);   // SVG'de y aşağı büyür
+
+    const shapes = p.parts.map(q => {
+        if (q.type === 'rect') {
+            return `<rect x="${sx(q.x1)}" y="${sy(q.y2)}" width="${((q.x2 - q.x1) * s).toFixed(1)}" ` +
+                `height="${((q.y2 - q.y1) * s).toFixed(1)}"/>`;
+        }
+        const R = (q.r * s).toFixed(1);
+        if (q.subtype === 'half-top') {
+            return `<path d="M ${sx(q.cx - q.r)} ${sy(q.cy)} A ${R} ${R} 0 0 1 ${sx(q.cx + q.r)} ${sy(q.cy)} Z"/>`;
+        }
+        return `<circle cx="${sx(q.cx)}" cy="${sy(q.cy)}" r="${R}"/>`;
+    }).join('');
+
+    // Önce kalın kontur, üstüne dolgu: bitişik parçalar arasındaki iç çizgiler örtülür,
+    // yalnız dış sınır görünür (tuvalde eleman sınırları kapalıyken olduğu gibi)
+    const parts = [
+        `<g fill="none" stroke="${colors.sectionStroke}" stroke-width="3" stroke-linejoin="round">${shapes}</g>`,
+        `<g fill="${colors.sectionFill}" stroke="none">${shapes}</g>`
+    ];
+
+    // Ağırlık merkezinden geçen eksenler
+    const g = presetSectionProps(p);
+    const L = Math.max(maxX - minX, maxY - minY) * 0.6;
+    const line = (dx, dy, color, extra) =>
+        `<line x1="${sx(g.xc - L * dx)}" y1="${sy(g.yc - L * dy)}" x2="${sx(g.xc + L * dx)}" y2="${sy(g.yc + L * dy)}" ` +
+        `stroke="${color}" stroke-width="1"${extra || ''}/>`;
+    parts.push(line(1, 0, AXIS_X_COLOR), line(0, 1, AXIS_Y_COLOR));
+    // Simetri ekseni varsa asal eksenler x/y ile çakışır; ayrıca çizilmez
+    if (Math.abs(g.Ixy) > 1e-9 * (g.Ix + g.Iy)) {
+        const c = Math.cos(g.phi), sn = Math.sin(g.phi);
+        const dash = ' stroke-dasharray="4 3" stroke-width="1.5"';
+        parts.push(line(c, sn, PRINCIPAL_AXIS_COLOR, dash), line(-sn, c, PRINCIPAL_AXIS_COLOR, dash));
+    }
+    parts.push(`<circle cx="${sx(g.xc)}" cy="${sy(g.yc)}" r="2.5" fill="${colors.textColor}"/>`);
+
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" ` +
+        `preserveAspectRatio="xMidYMid meet" role="img" aria-label="${presetText(p, 'name')}">${parts.join('')}</svg>`;
+}
+
+// Hazır modeli dosya açmayla aynı yoldan yükler, sonra görünümü modele sığdırır
+function applyStartupPreset(p) {
+    loadProjectData(presetProjectData(p));
+    resizeCanvas();
+    fitToScreen();
+}
+
+function shouldShowStartup() {
+    return prefGet(STARTUP_HIDE_KEY) !== '1';
+}
+
+function isStartupOpen() {
+    const m = document.getElementById('startupModal');
+    return !!m && m.style.display !== 'none';
+}
+
+function closeStartupModal() {
+    const m = document.getElementById('startupModal');
+    if (m) m.style.display = 'none';
+}
+
+function openStartupModal() {
+    const m = document.getElementById('startupModal');
+    if (!m) return;
+    renderStartupPresets();
+    m.style.display = 'flex';
+}
+
+// Kartlar DOM'da data-i18n ile değil JS ile kurulur: applyTranslations() onlara
+// dokunmaz, dil ve tema değişiminde bu fonksiyon yeniden çağrılmalıdır.
+function renderStartupPresets() {
+    const grid = document.getElementById('startupGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    STARTUP_PRESETS.forEach(p => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'startup-card';
+        card.dataset.preset = p.id;
+        card.innerHTML =
+            '<div class="startup-thumb">' + presetThumbSVG(p) + '</div>' +
+            '<div class="startup-card-name"></div>' +
+            '<div class="startup-card-desc"></div>';
+        card.querySelector('.startup-card-name').textContent = presetText(p, 'name');
+        card.querySelector('.startup-card-desc').textContent = presetText(p, 'desc');
+        card.addEventListener('click', () => {
+            closeStartupModal();
+            applyStartupPreset(p);
+        });
+        grid.appendChild(card);
+    });
+}
+
+function markStartupLang() {
+    const cur = (typeof currentLanguage !== 'undefined') ? currentLanguage : 'tr';
+    document.querySelectorAll('[data-startup-lang]').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-startup-lang') === cur);
+    });
+}
+
+function initStartupModal() {
+    const m = document.getElementById('startupModal');
+    if (!m) return;
+
+    document.getElementById('startupNew').addEventListener('click', () => {
+        closeStartupModal();
+        clearAll();
+    });
+    document.getElementById('startupOpen').addEventListener('click', () => {
+        closeStartupModal();
+        openProject();
+    });
+    document.getElementById('startupClose').addEventListener('click', closeStartupModal);
+    m.addEventListener('click', (e) => { if (e.target === m) closeStartupModal(); });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isStartupOpen()) closeStartupModal();
+    });
+
+    const cb = document.getElementById('startupHide');
+    if (cb) {
+        cb.checked = !shouldShowStartup();
+        cb.addEventListener('change', () => {
+            prefSet(STARTUP_HIDE_KEY, cb.checked ? '1' : '0');
+        });
+    }
+
+    m.querySelectorAll('[data-startup-lang]').forEach(btn => {
+        btn.addEventListener('click', () => setLanguage(btn.getAttribute('data-startup-lang')));
+    });
+    markStartupLang();
+    window.addEventListener('languageChanged', () => {
+        markStartupLang();
+        if (isStartupOpen()) renderStartupPresets();
+    });
+
+    if (shouldShowStartup()) openStartupModal();
 }
 
 // === LİSTE GÜNCELLEME ===
@@ -4111,7 +4461,7 @@ function drawAxes() {
     ctx.lineWidth = 1.5;
 
     // X ekseni (Lacivert)
-    const xAxisColor = '#000080'; // Navy
+    const xAxisColor = AXIS_X_COLOR;
     ctx.strokeStyle = xAxisColor;
     const xStart = gridToScreen(cx - axisLen, cy);
     const xEnd = gridToScreen(cx + axisLen, cy);
@@ -4127,7 +4477,7 @@ function drawAxes() {
     ctx.fillText('x', xEnd.x - 15, xEnd.y + 12);
 
     // Y ekseni (Yeşil)
-    const yAxisColor = '#008000'; // Green
+    const yAxisColor = AXIS_Y_COLOR;
     ctx.strokeStyle = yAxisColor;
     const yStart = gridToScreen(cx, cy - axisLen);
     const yEnd = gridToScreen(cx, cy + axisLen);
@@ -4147,7 +4497,7 @@ function drawAxes() {
         const phiRad = calc.phi * DEG2RAD;
         // axisLen already defined above consistently
 
-        ctx.strokeStyle = '#F27179';
+        ctx.strokeStyle = PRINCIPAL_AXIS_COLOR;
         ctx.lineWidth = 2.25; // (Old: 1.5) %50 artırıldı
 
         // İki asal eksen doğrultusu
@@ -4180,7 +4530,7 @@ function drawAxes() {
 
         const scrAngX = Math.atan2(xpEndS.y - xpStartS.y, xpEndS.x - xpStartS.x);
         drawArrowHeadSimple(xpEndS.x, xpEndS.y, scrAngX);
-        drawSubscriptText("x", "p", xpEndS.x + 20 * Math.cos(scrAngX), xpEndS.y + 20 * Math.sin(scrAngX), '#F27179');
+        drawSubscriptText("x", "p", xpEndS.x + 20 * Math.cos(scrAngX), xpEndS.y + 20 * Math.sin(scrAngX), PRINCIPAL_AXIS_COLOR);
 
         // --- yp Ekseni (Dikey-ish) ---
         // Pozitif yönü seç: Grid Y'nin arttığı yön (Ekranda AŞAĞI)
@@ -4198,7 +4548,7 @@ function drawAxes() {
 
         const scrAngY = Math.atan2(ypEndS.y - ypStartS.y, ypEndS.x - ypStartS.x);
         drawArrowHeadSimple(ypEndS.x, ypEndS.y, scrAngY);
-        drawSubscriptText("y", "p", ypEndS.x + 20 * Math.cos(scrAngY), ypEndS.y + 20 * Math.sin(scrAngY), '#F27179');
+        drawSubscriptText("y", "p", ypEndS.x + 20 * Math.cos(scrAngY), ypEndS.y + 20 * Math.sin(scrAngY), PRINCIPAL_AXIS_COLOR);
     }
 }
 
@@ -4749,7 +5099,7 @@ function drawNeutralAxis() {
         pCenter.y + axisLen * naDirY
     );
 
-    ctx.strokeStyle = '#F27179';
+    ctx.strokeStyle = PRINCIPAL_AXIS_COLOR;
     ctx.lineWidth = 2;
     ctx.setLineDash([8, 4, 2, 4]);
     ctx.beginPath();
@@ -4875,7 +5225,7 @@ function drawStressDistribution() {
 
     // EKSEN ÇİZİMİ (Base Line)
     ctx.beginPath();
-    ctx.strokeStyle = '#F27179'; // Eksen rengi
+    ctx.strokeStyle = PRINCIPAL_AXIS_COLOR; // Eksen rengi
     ctx.lineWidth = 2;
     ctx.moveTo(sBL1.x, sBL1.y);
     ctx.lineTo(sBL2.x, sBL2.y);
@@ -4915,7 +5265,7 @@ function drawStressDistribution() {
 
     // ZARF (Envelope) - Uçları birleştiren çapraz çizgi
     ctx.beginPath();
-    ctx.strokeStyle = '#F27179';
+    ctx.strokeStyle = PRINCIPAL_AXIS_COLOR;
     ctx.lineWidth = 2;
     ctx.moveTo(sHead1.x, sHead1.y);
     ctx.lineTo(sHead2.x, sHead2.y);
@@ -4945,8 +5295,8 @@ function drawStressDistribution() {
 
         // Çiz
         ctx.lineWidth = 2;
-        ctx.strokeStyle = '#F27179';
-        ctx.fillStyle = '#F27179';
+        ctx.strokeStyle = PRINCIPAL_AXIS_COLOR;
+        ctx.fillStyle = PRINCIPAL_AXIS_COLOR;
         drawArrowLine(ctx, sb.x, sb.y, st.x, st.y);
     }
 
@@ -5166,7 +5516,7 @@ function drawMomentVector() {
         cy + len * Math.sin(phiRad)
     );
 
-    ctx.strokeStyle = '#F27179';
+    ctx.strokeStyle = PRINCIPAL_AXIS_COLOR;
     ctx.lineWidth = 4; // Daha kalın
     ctx.beginPath();
     ctx.moveTo(start.x, start.y);
@@ -5180,7 +5530,7 @@ function drawMomentVector() {
     drawArrowHead(end.x - 10 * Math.cos(angle), end.y - 10 * Math.sin(angle), angle);
 
     // Etiket (M)
-    ctx.fillStyle = '#F27179';
+    ctx.fillStyle = PRINCIPAL_AXIS_COLOR;
     ctx.font = 'italic bold 16px "Times New Roman"';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';

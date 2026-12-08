@@ -115,6 +115,8 @@ An interactive three-dimensional view renders the cross-section extruded along t
 
 - **Three display themes** — Light, Dark, and **Blueprint** (technical-drawing style)
 - **Responsive layout** — Adjustable split between the drawing canvas and the 3D panel via a draggable resizer
+- **App switcher** — A 3×3 menu next to the logo links to the other vetin applications
+- **Startup screen** — On launch, start a new model, open a project file, or load one of five ready examples, each illustrating a distinct concept: rectangle (I grows with h³), T-section (shifted centroid), I-beam (strong vs. weak axis), unequal L-angle (I<sub>xy</sub> ≠ 0, rotated principal axes) and semicircle (ȳ = 4r/3π). Card thumbnails are generated from the model geometry; the screen can be suppressed with “Don’t show again”
 
 ---
 
@@ -171,6 +173,8 @@ momentofinertia/
 │
 ├── style.css               # Base styles, themes (light / dark / blueprint)
 │
+├── tests/                  # Automated tests (node tests/run.js; headless Chrome)
+│
 ├── logo.svg                # Application logotype
 ├── icon.svg                # Source vector icon
 ├── IUC.svg                 # İstanbul University-Cerrahpaşa logo
@@ -205,6 +209,16 @@ npx serve .
 
 Navigate to `http://localhost:8000` in a web browser to launch the application.
 
+### Running the Tests
+
+The tests need Node.js and a local Chrome/Chromium (path overridable via the `CHROME` environment variable); no packages are installed:
+
+```bash
+node tests/run.js
+```
+
+They load every startup example in the real application and compare the results with closed-form values, and check that all startup-screen texts exist in every language.
+
 ### Installation as a Progressive Web App
 
 On browsers supporting the PWA specification (Chromium-based browsers, Firefox, Safari on iOS), the application may be installed to the device home screen or desktop via the browser's **"Install"** or **"Add to Home Screen"** functionality, enabling offline access.
@@ -213,6 +227,7 @@ On browsers supporting the PWA specification (Chromium-based browsers, Firefox, 
 
 ## 📖 Usage
 
+0. **Choose a starting point** — The startup screen offers a new model, opening a project file, or one of the ready examples.
 1. **Draw the cross-section** — Select a drawing tool from the toolbar and click-drag on the canvas to add rectangular or circular primitives. Use the subtract variants to create openings.
 2. **Edit elements** — Switch to **Edit** mode to reposition or resize individual elements by dragging their handles.
 3. **Read the section properties** — The area (A), centroidal moments of inertia (I<sub>x</sub>, I<sub>y</sub>, I<sub>xy</sub>), and principal moments (I<sub>1</sub>, I<sub>2</sub>, φ) are updated immediately in the results panel.

@@ -35,6 +35,95 @@
             <a href="../../">
                 <img src="./logo.svg" alt="vetin Logo" class="panel-logo">
             </a>
+            <!-- vetin uygulamaları arası geçiş. Adresler mutlaktır: sayfa nereden açılırsa
+                 açılsın (yerel kopya, PWA) yayındaki uygulamalara gider. -->
+            <button type="button" id="btnAppSwitcher" class="app-switcher-btn" data-i18n-title="appsMenu" title="vetin Uygulamaları" aria-haspopup="true" aria-expanded="false" aria-controls="appSwitcherMenu">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="4" y="4" width="4" height="4" rx="1"/><rect x="10" y="4" width="4" height="4" rx="1"/><rect x="16" y="4" width="4" height="4" rx="1"/>
+                    <rect x="4" y="10" width="4" height="4" rx="1"/><rect x="10" y="10" width="4" height="4" rx="1"/><rect x="16" y="10" width="4" height="4" rx="1"/>
+                    <rect x="4" y="16" width="4" height="4" rx="1"/><rect x="10" y="16" width="4" height="4" rx="1"/><rect x="16" y="16" width="4" height="4" rx="1"/>
+                </svg>
+            </button>
+            <div id="appSwitcherMenu" class="app-switcher-menu" role="menu">
+                <!-- Bulunulan uygulama: bağlantı değil, yalnız işaret -->
+                <span class="app-tile current" role="menuitem" aria-current="page">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M 4 5 H 20 M 12 5 V 19 M 4 19 H 20" stroke-width="1.5"/>
+                        <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+                        <path d="M 8 12 H 16 M 12 8 V 16" stroke-width="0.5" stroke-dasharray="2 2"/>
+                    </svg>
+                    <span data-i18n="appMomentOfInertia">Atalet Momenti</span>
+                </span>
+                <a href="https://www.rasimtemur.com/vetin/beam/" class="app-tile" role="menuitem">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="14" width="20" height="3" fill="currentColor" fill-opacity="0.05"/>
+                        <path d="M 6 17 L 3.5 22 H 8.5 L 6 17 M 3 22 L 9 22"/>
+                        <path d="M 18 17 L 16 20 H 20 L 18 17"/>
+                        <circle cx="17" cy="21.5" r="1"/><circle cx="19" cy="21.5" r="1"/>
+                        <path d="M 6 8 H 18 M 6 8 V 14 M 9 8 V 14 M 12 8 V 14 M 15 8 V 14 M 18 8 V 14"/>
+                    </svg>
+                    <span data-i18n="appInternalForce">İç Kuvvetler</span>
+                </a>
+                <a href="https://www.rasimtemur.com/vetin/planestress/" class="app-tile" role="menuitem">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="7" y="7" width="10" height="10" rx="0.5" fill="currentColor" fill-opacity="0.05"/>
+                        <path d="M 12 7 V 2 M 12 17 V 22 M 10.5 3.5 L 12 2 L 13.5 3.5 M 10.5 20.5 L 12 22 L 13.5 20.5"/>
+                        <path d="M 17 12 H 22 M 7 12 H 2 M 20.5 10.5 L 22 12 L 20.5 13.5 M 3.5 10.5 L 2 12 L 3.5 13.5"/>
+                        <path d="M 8 5 H 16 M 14.5 3.5 L 16 5 L 14.5 6.5 M 19 16 V 8 M 20.5 9.5 L 19 8 L 17.5 9.5"/>
+                        <path d="M 16 19 H 8 M 9.5 20.5 L 8 19 L 9.5 17.5 M 5 8 V 16 M 3.5 14.5 L 5 16 L 6.5 14.5"/>
+                    </svg>
+                    <span data-i18n="appPlaneStress">Düzlem Gerilme</span>
+                </a>
+                <a href="https://www.rasimtemur.com/vetin/planestrain/" class="app-tile" role="menuitem">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="7" y="7" width="10" height="10" rx="0.5" stroke-dasharray="3 3" stroke-opacity="0.5"/>
+                        <path d="M 7 17 L 11 7 L 21 7 L 17 17 Z" stroke-width="1.2" fill="currentColor" fill-opacity="0.05"/>
+                        <path d="M 11 4 H 21 M 19 2.5 L 21 4 L 19 5.5"/>
+                        <path d="M 17 20 H 7 M 9 18.5 L 7 20 L 9 21.5"/>
+                    </svg>
+                    <span data-i18n="appPlaneStrain">Düzlem Gerinim</span>
+                </a>
+                <a href="https://www.rasimtemur.com/vetin/bending/" class="app-tile" role="menuitem">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M 3.6 10.1 A 20 20 0 0 0 20.4 10.1 L 22.1 13.8 A 24 24 0 0 1 1.9 13.8 Z" stroke-width="1.2"/>
+                        <path d="M 0.5 12 Q 0 6.5 6 6.5 M 3.5 5 L 6 6.5 L 3.5 8" stroke-width="1.2"/>
+                        <path d="M 23.5 12 Q 24 6.5 18 6.5 M 20.5 5 L 18 6.5 L 20.5 8" stroke-width="1.2"/>
+                    </svg>
+                    <span data-i18n="appBending">Basit Eğilme</span>
+                </a>
+                <a href="https://www.rasimtemur.com/vetin/eccentricity/" class="app-tile" role="menuitem">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="8" y="4" width="8" height="16" rx="1" stroke-width="1.2" fill="currentColor" fill-opacity="0.05"/>
+                        <path d="M 12 2 V 22" stroke-dasharray="3 3" stroke-opacity="0.5"/>
+                        <circle cx="14" cy="12" r="1" fill="currentColor"/>
+                        <path d="M 14 12 L 18 12" stroke-dasharray="1 1"/>
+                    </svg>
+                    <span data-i18n="appEccentricity">Dış Merkezlik</span>
+                </a>
+                <a href="https://www.rasimtemur.com/vetin/shear/" class="app-tile" role="menuitem">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M 2 4 H 10 V 6 H 7 V 16 H 10 V 18 H 2 V 16 H 5 V 6 H 2 Z" stroke-width="1.2" fill="currentColor" fill-opacity="0.05"/>
+                        <path d="M 1 11 H 22" stroke-dasharray="3 3" stroke-opacity="0.5"/>
+                        <path d="M 12 4 L 13 6 L 15.5 6 Q 20 11 15.5 16 L 13 16 L 12 18" stroke-width="1.2" fill="currentColor" fill-opacity="0.05"/>
+                        <path d="M 12 4 V 18"/>
+                    </svg>
+                    <span data-i18n="appShear">Kesmeli Eğilme</span>
+                </a>
+                <a href="https://www.rasimtemur.com/vetin/torsion/" class="app-tile" role="menuitem">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M 4 9 H 16 M 4 15 H 16" stroke-width="1.2"/>
+                        <ellipse cx="4" cy="12" rx="1.5" ry="3" stroke-width="1.2" fill="currentColor" fill-opacity="0.05"/>
+                        <ellipse cx="16" cy="12" rx="1.5" ry="3" stroke-width="1.2" fill="currentColor" fill-opacity="0.05"/>
+                        <path d="M 7 9.3 Q 10 12 13 14.7" stroke-dasharray="1.5 1.5" stroke-opacity="0.6"/>
+                        <path d="M 19.5 7 A 3.5 5.5 0 0 1 19.5 17 M 17.6 17.6 L 19.5 17 L 19.2 15.1" stroke-width="1.2"/>
+                    </svg>
+                    <span data-i18n="appTorsion">Burulma</span>
+                </a>
+                <a href="https://www.rasimtemur.com/vetin/atlas/" class="app-tile" role="menuitem">
+                    <span class="app-tile-wordmark">ATLAS</span>
+                    <span>Atlas</span>
+                </a>
+            </div>
         </div>
 
 
@@ -847,6 +936,44 @@
             <div class="modal-buttons">
                 <button id="btnConfirmYes" class="modal-btn confirm" data-i18n="btnYes">Evet</button>
                 <button id="btnConfirmNo" class="modal-btn cancel" data-i18n="btnNo">Hayır</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AÇILIŞ EKRANI: yeni model / dosya aç / hazır örnekler. Kartları
+         renderStartupPresets() kurar (script.js). -->
+    <div id="startupModal" class="startup-overlay" style="display: none;">
+        <div class="startup-dialog" role="dialog" aria-modal="true" aria-labelledby="startupTitle">
+            <button type="button" class="startup-close" id="startupClose" data-i18n-title="startupClose" title="Kapat" aria-label="Kapat">&times;</button>
+            <h2 id="startupTitle" data-i18n="startupTitle">Bir Model Seçin</h2>
+            <p class="startup-sub" data-i18n="startupSubtitle">Hazır bir örnekle başlayın, dosya açın veya yeni model oluşturun</p>
+            <div class="startup-actions">
+                <button class="startup-action" id="startupNew" type="button">
+                    <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
+                        <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" fill="currentColor"/>
+                    </svg>
+                    <span data-i18n="startupNew">Yeni Model</span>
+                </button>
+                <button class="startup-action" id="startupOpen" type="button">
+                    <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
+                        <path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z" fill="currentColor"/>
+                    </svg>
+                    <span data-i18n="startupOpen">Aç</span>
+                </button>
+            </div>
+            <div class="startup-divider"><span data-i18n="startupPresets">HAZIR MODELLER</span></div>
+            <div id="startupGrid" class="startup-grid"></div>
+            <div class="startup-footer">
+                <div class="startup-langs">
+                    <button type="button" data-startup-lang="tr">TR</button>
+                    <button type="button" data-startup-lang="en">EN</button>
+                    <button type="button" data-startup-lang="de">DE</button>
+                    <button type="button" data-startup-lang="zh">CN</button>
+                </div>
+                <label class="startup-hide">
+                    <input type="checkbox" id="startupHide">
+                    <span data-i18n="startupHide">Bir daha gösterme</span>
+                </label>
             </div>
         </div>
     </div>

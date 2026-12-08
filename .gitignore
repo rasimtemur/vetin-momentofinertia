@@ -1,0 +1,5 @@
+# Eski VB projesi: yalnız yerel başvuru (derleme çıktıları ve .vs içerir)
+/20221206 - Atalet Momenti*/
+
+# Claude Code yerel ayarları
+.claude/settings.local.json
