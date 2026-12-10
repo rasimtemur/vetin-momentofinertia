@@ -113,7 +113,7 @@ An interactive three-dimensional view renders the cross-section extruded along t
 
 ### Interface Options
 
-- **Three display themes** — Light, Dark, and **Blueprint** (technical-drawing style)
+- **Three display themes** — Light, Dark, and **Blueprint** (technical-drawing style); the choice is remembered, and until one is made the system light/dark preference is followed
 - **Responsive layout** — Adjustable split between the drawing canvas and the 3D panel via a draggable resizer
 - **App switcher** — A 3×3 menu next to the logo links to the other vetin applications
 - **Startup screen** — On launch, start a new model, open a project file, or load one of five ready examples, each illustrating a distinct concept: rectangle (I grows with h³), T-section (shifted centroid), I-beam (strong vs. weak axis), unequal L-angle (I<sub>xy</sub> ≠ 0, rotated principal axes) and semicircle (ȳ = 4r/3π). Card thumbnails are generated from the model geometry; the screen can be suppressed with “Don’t show again”
@@ -217,7 +217,7 @@ The tests need Node.js and a local Chrome/Chromium (path overridable via the `CH
 node tests/run.js
 ```
 
-They load every startup example in the real application and compare the results with closed-form values, and check that all startup-screen texts exist in every language.
+They load every startup example in the real application and compare the results with closed-form values, check that all startup-screen texts exist in every language, and exercise the language and theme persistence (shared `selectedLanguage` / `theme` keys, system-theme fallback).
 
 ### Installation as a Progressive Web App
 

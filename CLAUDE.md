@@ -44,8 +44,18 @@ three.js ve PolyBool CDN'den gelir (yerel kopya yok).
   site verisi kapalı tarayıcıda `localStorage`'a erişimin KENDİSİ istisna atar; tema
   okuması `init()`'in ilk işi olduğundan sarılmamış bir çağrı uygulamayı hiç açmaz.
   Bu durum `tests/startup.test.js`'te sınanır.
-- `theme` anahtarı bilerek ön eksizdir (Vetin uygulamaları tek tema tercihini paylaşır);
-  projeye özel anahtarlar `momentofinertia` ön ekini taşır (`momentofinertiaHideStartup`).
+- `theme` ve `selectedLanguage` anahtarları bilerek ön eksizdir: Vetin uygulamaları (ana sayfa, beam,
+  planestress, planestrain …) aynı origin'de bu iki tercihi paylaşır; projeye özel anahtarlar
+  `momentofinertia` ön ekini taşır (`momentofinertiaHideStartup`).
+- Dil: `initLanguage()` `languageChanged` olayını dinleyip `selectedLanguage`'e yazar (panel düğmeleri, ek
+  dil menüsü ve açılış ekranı hep `setLanguage`'den geçer); açılışta kayıtlı dil ilgili dil düğmesine
+  tıklanarak uygulanır, böylece etkin dil işareti ve ek dil menüsü de güncellenir. Ortak anahtarda Çince
+  `cn`'dir, bu uygulamanın sözlüğünde `zh` (`toSharedLang` / `fromSharedLang`). Sözlükte olmayan kod
+  sessizce atlanır, Türkçe kalır.
+- Tema: kayıtlı tema yoksa işletim sistemi tercihi uygulanır (`systemTheme()`; `matchMedia` yok ya da istisna
+  atarsa açık tema) ve KAYDEDİLMEZ (`initTheme` `setTheme(…, false, false)` çağırır). Yalnız kullanıcının
+  seçimi yazılır: sistem teması yazılsaydı ilk ziyaret `light`'ı depoya koyar, ana sayfanın ve öteki
+  uygulamaların sistem tercihini ezerdi. Menüdeki seçili tema depodan değil `data-theme`'den okunur.
 
 ## Dosya açma
 
@@ -107,5 +117,10 @@ three.js ve PolyBool CDN'den gelir (yerel kopya yok).
   türetilişleri test dosyasının başında yazılıdır.
 - `tests/translations.test.js`: açılış ekranının bütün anahtarları 33 dilde var mı,
   sözcük içeren metinler İngilizce kopya olarak bırakılmış mı.
+- `tests/prefs.test.js` (sayfa betiği `tests/browser/prefs.page.js`): dil/tema sözleşmesi GERÇEK
+  uygulamada. Sayfa betiği uygulamadan ÖNCE çalışıp depoyu tohumlar ve `matchMedia`'yı değiştirir; açılış
+  mantığı sayfada bir kez çalıştığından her başlangıç durumu ayrı bir Chrome açılışıdır. Sınananlar:
+  ortak anahtardan geri yükleme, cn↔zh, sözlükte olmayan dil, ortak anahtara yazma (panel / açılış ekranı /
+  ek dil menüsü), sistem temasının kaydedilmemesi, kayıtlı blueprint'in korunması, depo istisna atarken açılış.
 - Sonuç çıkmazsa `MOI_TEST_DUMP=<dosya>` sayfanın son DOM'unu yazar.
 - 6000 satırlık `script.js` için sahte DOM kurulmadı: sahte DOM'u sınamak olurdu.

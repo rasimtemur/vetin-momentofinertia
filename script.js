@@ -239,10 +239,20 @@ function prefSet(key, value) {
 // Tema anahtarı bilerek ön eksizdir: Vetin uygulamaları aynı origin'de tek bir
 // tema tercihini paylaşır.
 const THEME_KEY = 'theme';
+// Dil anahtarı da vetin uygulamaları arasında ORTAKTIR (aynı kaynakta yayınlanırlar): birinde seçilen dil
+// öbürüne geçince korunsun; ana sayfa, beam, planestress ve planestrain de aynı anahtarı kullanır.
+// (Açılış ekranı anahtarı ise bilerek projeye özeldir; bkz. STARTUP_HIDE_KEY.)
+const LANG_KEY = 'selectedLanguage';
+// Ortak anahtarda Çince 'cn' diye saklanır (ana sayfa, beam, planestress, planestrain ve atlas böyle
+// adlandırır); bu uygulamanın sözlüğünde 'zh'.
+const toSharedLang = (lang) => (lang === 'zh' ? 'cn' : lang);
+const fromSharedLang = (lang) => (lang === 'cn' ? 'zh' : lang);
 
 // === TEMA YÖNETİMİ ===
 function updateThemeSubmenuActive() {
-    const currentTheme = prefGet(THEME_KEY, 'light');
+    // Depodan değil sayfadan okunur: sistem temasından türetilen tema kaydedilmediğinden (bkz. initTheme)
+    // ve depo kapalı olabildiğinden depo seçili temayı doğru söylemez.
+    const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
     ['light', 'dark', 'blueprint'].forEach(t => {
         const btn = document.getElementById('submenu-theme-' + t);
         if (btn) btn.classList.toggle('active', t === currentTheme);
@@ -254,9 +264,19 @@ function closeSettingsMenu() {
     if (m) m.classList.remove('show');
 }
 
+// Kayıtlı tema yokken işletim sisteminin tercihi izlenir (ana sayfa, beam ve atlas da böyle yapar).
+function systemTheme() {
+    try {
+        return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    } catch (e) {
+        return 'light';
+    }
+}
+
 function initTheme() {
-    const savedTheme = prefGet(THEME_KEY, 'light');
-    setTheme(savedTheme, false);
+    // Sistemden türetilen tema kaydedilmez: yalnız kullanıcının bilinçli seçimi kalıcı olur. Kaydedilseydi
+    // ilk ziyaret 'light'ı depoya yazar, ana sayfanın ve öteki uygulamaların sistem tercihini ezerdi.
+    setTheme(prefGet(THEME_KEY) || systemTheme(), false, false);
 
     const settingsMenuBtn = document.getElementById('settings-menu-toggle-left');
     const settingsMenu = document.getElementById('settingsMenuLeft');
@@ -329,9 +349,9 @@ function initAppSwitcher() {
     });
 }
 
-function setTheme(theme, shouldRedraw = true) {
+function setTheme(theme, shouldRedraw = true, persist = true) {
     document.documentElement.setAttribute('data-theme', theme);
-    prefSet(THEME_KEY, theme);
+    if (persist) prefSet(THEME_KEY, theme);
     updateThemeSubmenuActive();
 
     if (shouldRedraw) {
@@ -488,6 +508,11 @@ function init() {
         if (val > 0) gridSpacing = val;
     }
 
+    // Kayıtlı dil EN SON geri yüklenir: dil düğmeleri (ve ek dil menüsü) setupEventListeners'ta kurulur,
+    // 'languageChanged' dinleyicisi updateMode/updateStatus/draw'u çağırdığından da yukarıdaki durum
+    // (ızgara aralığı, araç, görünüm) hazır olmalı.
+    initLanguage();
+
     // Boyutları hesapla ve çiz
     // Açılış ekranı tuval ölçüldükten SONRA açılır: hazır model seçilince
     // fitToScreen() doğru canvas boyutuyla çalışsın
@@ -496,6 +521,23 @@ function init() {
         updateAll();
         initStartupModal();
     }, 50);
+}
+
+// Seçilen dili kaydeder ve açılışta kayıtlı dili geri yükler. Dil her yoldan (panel düğmeleri, ek dil menüsü,
+// açılış ekranı) setLanguage → 'languageChanged' ile değiştiğinden kayıt tek yerden yapılır.
+function initLanguage() {
+    window.addEventListener('languageChanged', (e) => {
+        if (e && e.detail && e.detail.language) prefSet(LANG_KEY, toSharedLang(e.detail.language));
+    });
+
+    // Bu uygulamanın sözlüğünde olmayan bir dil (başka bir uygulamanın dillerinden biri) sessizce atlanır:
+    // Türkçe kalır.
+    const saved = fromSharedLang(prefGet(LANG_KEY));
+    // hasOwnProperty: çıplak translations[kod] 'constructor' gibi prototip adlarını geçerli sayardı
+    if (!saved || saved === currentLanguage || !Object.prototype.hasOwnProperty.call(translations, saved)) return;
+    // Düğmeye tıklamak hem dili değiştirir hem etkin dil işaretini (ve ek dil menüsünü) günceller
+    const btn = document.querySelector(`.language-switcher button[data-lang="${saved}"], #moreLangsDropdown button[data-lang="${saved}"]`);
+    if (btn) btn.click(); else setLanguage(saved);
 }
 
 function resizeCanvas() {
