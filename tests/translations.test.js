@@ -61,8 +61,9 @@ test('çeviri: sözcük içeren metinler İngilizce kopya olarak bırakılmamı�
     assert.deepEqual(copies, [], 'İngilizceyle aynı');
 });
 
-test('çeviri: örtüşme uyarısı 33 dilde var, İngilizce kopya değil', () => {
+test('çeviri: örtüşme uyarısı ve hesap tablosu metinleri 33 dilde var, İngilizce kopya değil', () => {
     const tr = loadTranslations();
-    const bad = Object.keys(tr).filter(l => !tr[l].statusOverlap || (l !== 'en' && tr[l].statusOverlap === tr.en.statusOverlap));
+    const keys = ['statusOverlap', 'calcTable', 'calcPart', 'calcCentroid', 'calcOriginNote', 'calcSteinerNote', 'calcNoParts'];
+    const bad = Object.keys(tr).flatMap(l => keys.filter(k => !tr[l][k] || (l !== 'en' && tr[l][k] === tr.en[k])).map(k => l + '.' + k));
     assert.deepEqual(bad, [], 'eksik ya da çevrilmemiş');
 });

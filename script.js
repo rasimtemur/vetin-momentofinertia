@@ -73,6 +73,7 @@ const controls = {
     cbNeutralAxis: document.getElementById('cbNeutralAxis'),
     cbStress: document.getElementById('cbStress'),
     cbForceVector: document.getElementById('cbForceVector'),
+    cbCalcTable: document.getElementById('cbCalcTable'),
     cbPartBorders: document.getElementById('cbPartBorders'),
     cbDimensions: document.getElementById('cbDimensions'),
     cbGeometricCenter: document.getElementById('cbGeometricCenter'),
@@ -500,6 +501,7 @@ function init() {
 
     updateMode();
     initPanelResizer();
+    initCalcTable();
     
     // Uygulama başlangıcında dikdörtgen kesit seçili olsun
     setTool('rectangle');
@@ -1116,7 +1118,11 @@ function setupEventListeners() {
     canvas.addEventListener('pointermove', onPointerMove);
     canvas.addEventListener('pointerup', onPointerUp);
     canvas.addEventListener('pointercancel', onPointerCancel);
-    canvas.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') onMouseUp(e); });
+    canvas.addEventListener('pointerleave', (e) => {
+        if (e.pointerType === 'touch') return;
+        markCalcRow(null);
+        onMouseUp(e);
+    });
     canvas.addEventListener('wheel', onWheel);
 }
 
@@ -1489,6 +1495,9 @@ function onMouseMove(e) {
     const rect = canvas.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
+
+    // Tuvalde üstünde durulan parçanın satırı tabloda işaretlenir (araçtan bağımsız)
+    if (!isPanning && !isResizing && !isMoving && !isDrawing && isCalcTableOpen()) markCalcRow(hitTestElements(x, y));
 
     // Hover cursor updates (edit mode)
     if (!isPanning && !isResizing && !isMoving && currentTool === 'move') {
@@ -2043,6 +2052,13 @@ function getHandleHalfSize(handleKey) {
     return { hw: w / 2, hh: h / 2 };
 }
 
+// Çizim araçlarının tuvalde kapladığı pay: çubuk dikeyse soldan, yataysa (dar ya da alçak ekran) üstten
+function toolInset() {
+    const bar = document.querySelector('.drawing-tools-panel').getBoundingClientRect(), box = canvas.getBoundingClientRect();
+    if (!bar.width) return { left: 0, top: 0 };
+    return bar.width > bar.height ? { left: 0, top: bar.bottom - box.top } : { left: bar.right - box.left, top: 0 };
+}
+
 // === FİT TO SCREEN ===
 // Sadece enkesit boyutlarına göre sığdırma (ızgara boyutlarını dikkate almaz)
 function fitToScreen() {
@@ -2097,6 +2113,11 @@ function fitToScreen() {
     });
     points.forEach(p => includePoint(p.x, p.y));
 
+    // Boyut çizgileri kesitin bir ızgara dışındadır (yazıları piksel payında)
+    if (controls.cbDimensions.checked) {
+        minX -= gridSpacing; maxX += gridSpacing; minY -= gridSpacing; maxY += gridSpacing;
+    }
+
     // 2. Eksenler
     if (controls.cbAxes.checked && calc && calc.area > 0) {
         const axisLen = Math.max(calc.xMax - calc.xMin, calc.yMax - calc.yMin) * 0.64;
@@ -2111,36 +2132,28 @@ function fitToScreen() {
 
     // 3. Hesaplama Göstergeleri (atalet modunda yok)
 
-    // 4. Boyut Çizgileri
-    if (controls.cbDimensions.checked) {
-        const dimPadding = gridSpacing * 5;
-        minX -= dimPadding; maxX += dimPadding; minY -= dimPadding; maxY += dimPadding;
-    }
-
     // Final Bounding Box
     let sectionWidth = maxX - minX;
     let sectionHeight = maxY - minY;
     let sectionCenterX = (minX + maxX) / 2;
     let sectionCenterY = (minY + maxY) / 2;
 
-    const padding = 50; 
-    const availableWidth = canvas.width - padding * 2;
-    const availableHeight = canvas.height - padding * 2;
+    // Kesit, araç çubuğunun örtmediği alana ortalanır; pay ölçü yazıları ve eksen adları içindir
+    const padding = 34;
+    const inset = toolInset();
+    const availableWidth = Math.max(40, canvas.width - inset.left - padding * 2);
+    const availableHeight = Math.max(40, canvas.height - inset.top - padding * 2);
 
-    const requiredScaleX = availableWidth / sectionWidth;
-    const requiredScaleY = availableHeight / sectionHeight;
-    let optimalScale = Math.min(requiredScaleX, requiredScaleY);
+    let optimalScale = Math.min(availableWidth / sectionWidth, availableHeight / sectionHeight);
     if (!isFinite(optimalScale) || optimalScale <= 0) optimalScale = 2.0;
-
-    optimalScale *= 1.15; // Küçük bir pay daha bırak
     viewState.zoom = Math.max(viewState.minZoom, Math.min(viewState.maxZoom, optimalScale));
 
     const currentScale = viewState.zoom;
     const gridCenterX = WORLD_SIZE_X / 2;
     const gridCenterY = WORLD_SIZE_Y / 2;
 
-    viewState.panX = (sectionCenterX - gridCenterX) * currentScale;
-    viewState.panY = -(sectionCenterY - gridCenterY) * currentScale;
+    viewState.panX = (sectionCenterX - gridCenterX) * currentScale + inset.left / 2;
+    viewState.panY = -(sectionCenterY - gridCenterY) * currentScale + inset.top / 2;
     
     draw();
 }
@@ -2577,34 +2590,22 @@ function calculateShapeArea(shape) {
     return partProps(shape).A;
 }
 
+// Parçanın adı listede, çizimde ve hesap tablosunda aynıdır
+function partLabel(type, shape, index) {
+    const st = shape.subtype || '';
+    const round = st.startsWith('half') ? 'Ya' : st.startsWith('quarter') ? 'Çe' : 'Yu';   // yarım, çeyrek, yuvarlak
+    if (type === 'rectangle') return `D${index + 1}`;
+    if (type === 'hole') return `H${shape.type === 'circle' ? round : ''}${index + 1}`;
+    return `${round}${index + 1}`;
+}
+
 function updateShapesList() {
     const list = document.getElementById('shapesList');
     const container = document.getElementById('shapesListSection');
     if (!list) return;
     list.innerHTML = '';
 
-    const allItems = [];
-
-    rectangles.forEach((shape, i) => {
-        allItems.push({ type: 'rectangle', index: i, label: `D${i + 1}`, shape });
-    });
-
-    circles.forEach((shape, i) => {
-        let prefix = 'Yu'; // Yuvarlak
-        if (shape.subtype?.startsWith('half')) prefix = 'Ya'; // Yarım
-        if (shape.subtype?.startsWith('quarter')) prefix = 'Çe'; // Çeyrek
-        allItems.push({ type: 'circle', index: i, label: `${prefix}${i + 1}`, shape });
-    });
-
-    holes.forEach((shape, i) => {
-        let prefix = 'H'; // Hole (Delik)
-        if (shape.type === 'circle') {
-            prefix = 'HYu';
-            if (shape.subtype?.startsWith('half')) prefix = 'HYa';
-            if (shape.subtype?.startsWith('quarter')) prefix = 'HÇe';
-        }
-        allItems.push({ type: 'hole', index: i, label: `${prefix}${i + 1}`, shape });
-    });
+    const allItems = calcElements().map(e => ({ ...e, label: partLabel(e.type, e.shape, e.index) }));
 
     allItems.forEach(item => {
         const div = document.createElement('div');
@@ -3096,6 +3097,7 @@ function updateOutputs() {
 
     updateShapesList();
     updateForcesList();
+    renderCalcTable();
 }
 
 function formatNumber(num) {
@@ -3292,6 +3294,7 @@ function draw() {
     if (!ctx.isSVG) {
         drawHoleOutlines(ctx);
         drawSelectionHighlight();
+        drawCalcHighlight();
         drawIntersections();
         drawHandles();
         drawPreview();
@@ -3348,6 +3351,8 @@ function draw() {
     if (controls.cbDimensions.checked && shapesExist) {
         try { drawDimensions(previewShape); } catch (e) { console.error("drawDimensions error:", e); }
     }
+
+    if (!ctx.isSVG) drawCalcOrigin();
 }
 
 function drawPart() {
@@ -4635,130 +4640,42 @@ function drawElementCenters() {
     ctx.font = '10px Consolas';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.setLineDash([4, 3]);
+    // Uzaklıklar işaretlidir (x sola, y aşağı artı): Ixy'nin işareti dx·dy'den gelir, mutlak değer onu gizlerdi
+    const signed = (name, d) => `${name}=${d.toFixed(1).replace('-', '−')}`;
+    const tag = (text, x, y) => {
+        const w = ctx.measureText(text).width + 4;
+        ctx.fillStyle = colors.background;
+        ctx.fillRect(x - w / 2, y - 6, w, 12);
+        ctx.fillStyle = '#8B4513';
+        ctx.fillText(text, x, y);
+    };
+    calcElements().filter(e => e.type !== 'hole').forEach(({ type, shape, index }) => {
+        const part = partProps(shape), p = gridToScreen(part.x, part.y);
+        const dx = part.x - calc.centroidX, dy = part.y - calc.centroidY;
 
-    // Draw for Rectangles
-    rectangles.forEach((r, i) => {
-        const partCX = (r.x1 + r.x2) / 2;
-        const partCY = (r.y1 + r.y2) / 2;
-        const pScreen = gridToScreen(partCX, partCY);
-        
-        // Draw part centroid marker
         ctx.beginPath();
-        ctx.arc(pScreen.x, pScreen.y, 3, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
         ctx.fillStyle = '#8B4513';
         ctx.fill();
-        
-        // Calculate dx and dy (distances from part centroid to overall centroid)
-        const dx = partCX - calc.centroidX;
-        const dy = partCY - calc.centroidY;
-        
-        // Draw horizontal dimension line (dx)
-        if (Math.abs(dx) > 0.5) {
-            const gSame = gridToScreen(calc.centroidX, partCY);
-            ctx.beginPath();
-            ctx.moveTo(pScreen.x, pScreen.y);
-            ctx.lineTo(gSame.x, pScreen.y);
-            ctx.stroke();
-            
-            // Label
-            const midX = (pScreen.x + gSame.x) / 2;
-            ctx.setLineDash([]);
-            ctx.fillStyle = colors.background;
-            const textW = ctx.measureText(`dx=${Math.abs(dx).toFixed(1)}`).width + 4;
-            ctx.fillRect(midX - textW/2, pScreen.y - 16, textW, 12);
-            ctx.fillStyle = '#8B4513';
-            ctx.fillText(`dx=${Math.abs(dx).toFixed(1)}`, midX, pScreen.y - 10);
-            ctx.setLineDash([4, 3]);
-        }
-        
-        // Draw vertical dimension line (dy)
-        if (Math.abs(dy) > 0.5) {
-            const gSame = gridToScreen(partCX, calc.centroidY);
-            ctx.beginPath();
-            ctx.moveTo(pScreen.x, pScreen.y);
-            ctx.lineTo(pScreen.x, gSame.y);
-            ctx.stroke();
-            
-            // Label
-            const midY = (pScreen.y + gSame.y) / 2;
-            ctx.setLineDash([]);
-            ctx.fillStyle = colors.background;
-            const textW = ctx.measureText(`dy=${Math.abs(dy).toFixed(1)}`).width + 4;
-            ctx.fillRect(pScreen.x + 4, midY - 6, textW, 12);
-            ctx.fillStyle = '#8B4513';
-            ctx.fillText(`dy=${Math.abs(dy).toFixed(1)}`, pScreen.x + 4 + textW/2, midY);
-            ctx.setLineDash([4, 3]);
-        }
-        
-        // Label: Part number
-        ctx.setLineDash([]);
-        ctx.fillStyle = colors.background;
-        ctx.fillRect(pScreen.x - 8, pScreen.y + 5, 16, 12);
-        ctx.fillStyle = '#8B4513';
-        ctx.fillText(`D${i+1}`, pScreen.x, pScreen.y + 11);
-        ctx.setLineDash([4, 3]);
-    });
 
-    // Draw for Circles (including partial circles)
-    circles.forEach((c, i) => {
-        // Get the actual centroid of the circle (handles partial circles)
-        const partCentroid = partProps(c);
-        const pScreen = gridToScreen(partCentroid.x, partCentroid.y);
-        
-        // Draw part centroid marker
-        ctx.beginPath();
-        ctx.arc(pScreen.x, pScreen.y, 3, 0, Math.PI * 2);
-        ctx.fillStyle = '#8B4513';
-        ctx.fill();
-        
-        // Calculate dx and dy using actual centroid
-        const dx = partCentroid.x - calc.centroidX;
-        const dy = partCentroid.y - calc.centroidY;
-        
-        // Horizontal dx
+        const line = (x, y) => {
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        };
         if (Math.abs(dx) > 0.5) {
-            const gSame = gridToScreen(calc.centroidX, partCentroid.y);
-            ctx.beginPath();
-            ctx.moveTo(pScreen.x, pScreen.y);
-            ctx.lineTo(gSame.x, pScreen.y);
-            ctx.stroke();
-            
-            const midX = (pScreen.x + gSame.x) / 2;
-            ctx.setLineDash([]);
-            ctx.fillStyle = colors.background;
-            const textW = ctx.measureText(`dx=${Math.abs(dx).toFixed(1)}`).width + 4;
-            ctx.fillRect(midX - textW/2, pScreen.y - 16, textW, 12);
-            ctx.fillStyle = '#8B4513';
-            ctx.fillText(`dx=${Math.abs(dx).toFixed(1)}`, midX, pScreen.y - 10);
-            ctx.setLineDash([4, 3]);
+            line(gScreen.x, p.y);
+            tag(signed('dx', dx), (p.x + gScreen.x) / 2, p.y - 10);
         }
-        
-        // Vertical dy
         if (Math.abs(dy) > 0.5) {
-            const gSame = gridToScreen(partCentroid.x, calc.centroidY);
-            ctx.beginPath();
-            ctx.moveTo(pScreen.x, pScreen.y);
-            ctx.lineTo(pScreen.x, gSame.y);
-            ctx.stroke();
-            
-            const midY = (pScreen.y + gSame.y) / 2;
-            ctx.setLineDash([]);
-            ctx.fillStyle = colors.background;
-            const textW = ctx.measureText(`dy=${Math.abs(dy).toFixed(1)}`).width + 4;
-            ctx.fillRect(pScreen.x + 4, midY - 6, textW, 12);
-            ctx.fillStyle = '#8B4513';
-            ctx.fillText(`dy=${Math.abs(dy).toFixed(1)}`, pScreen.x + 4 + textW/2, midY);
-            ctx.setLineDash([4, 3]);
+            line(p.x, gScreen.y);
+            const text = signed('dy', dy);
+            tag(text, p.x + 6 + ctx.measureText(text).width / 2, (p.y + gScreen.y) / 2);
         }
-        
-        // Label
-        ctx.setLineDash([]);
-        ctx.fillStyle = colors.background;
-        ctx.fillRect(pScreen.x - 8, pScreen.y + 5, 16, 12);
-        ctx.fillStyle = '#8B4513';
-        ctx.fillText(`C${i+1}`, pScreen.x, pScreen.y + 11);
-        ctx.setLineDash([4, 3]);
+        tag(partLabel(type, shape, index), p.x, p.y + 11);
     });
 
     ctx.setLineDash([]);

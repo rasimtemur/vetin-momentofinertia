@@ -11,6 +11,7 @@ uyarlandı).
 |---|---|
 | `index.html` | Kabuk; açılış ekranı (`#startupModal`), uygulama değiştirici (`#appSwitcherMenu`) |
 | `section.js` | Hesap çekirdeği: kapalı form parça özellikleri, Steiner, örtüşme denetimi, asal eksen. DOM'suz, Node'da da yüklenir |
+| `calc_table.js` | Canlı hesap tablosu: adımlar, formül metinleri, tuval vurgusu, O başlangıcı (veri `section.js` → `calcTable`) |
 | `script.js` | Tuval çizimi, giriş (fare/dokunma), arayüz, dosya aç/kaydet, açılış ekranı — tek dosya |
 | `script3d.js` | Three.js 3B görünüm |
 | `poly_utils.js` | PolyBool ile birleşik çokgen (SVG dışa aktarım) |
@@ -43,6 +44,19 @@ uyarlandı).
 - φ, I₁ (en büyük) ekseninin x'ten y'ye açısıdır, (−90°, 90°]. Çizimde asal eksenler "1" ve "2" adını taşır ve
   paneldeki I₁, I₂ ile eşleşir; "daha yatay olan xp'dir" kuralına dönülmemeli (|φ| > 45° iken I₂'yi öne çıkarıyordu).
 - Kesme (delik) araçları arayüzden kaldırıldı; `holes` yalnız dosyadan gelebilir.
+
+## Canlı hesap tablosu
+
+- `calcTable()` (section.js) satır ve toplamları üretir, `calc_table.js` yalnız gösterir; `updateOutputs()` her hesapta
+  `renderCalcTable()` çağırır. Aç/kapa `momentofinertiaCalcTable` anahtarında, kayıt yoksa açıktır.
+- x̄ᵢ, ȳᵢ sınır kutusunun EKRANDA SAĞ ÜST köşesinden (O, `xMin`/`yMin`) ölçülür: eksenler sola ve aşağı baktığından
+  aynı yönde ölçülünce hepsi artı çıkar. dx, dy tabloda ve çizimde İŞARETLİDİR; Ixy'nin işareti oradan gelir.
+- `additive: false` (boşluk katıdan taşıyor ya da boşluklar örtüşüyor) iken parça toplamı yanlış olur; tablo yerine
+  nedeni yazılır. Sayılar `calcNum` ile bütün basamaklarıyla yazılır (panelin 1.67×10⁷ gösterimi elle denetlenemiyor).
+- Panelin yüksekliği sabittir: satırla büyüseydi tuval her parçada yeniden boyutlanıp çizim yer değiştirirdi. 860 px'ten
+  alçak ekranda araç çubuğu yatay olur (`.calc-open`), yoksa altı tablonun arkasında kalırdı.
+- `fitToScreen()` araç çubuğunun örttüğü payı düşer (`toolInset`): tablo tuvali alçalttığından boş pay kesiti küçültürdü.
+- Parça adı tek yerden gelir (`partLabel`): liste, çizim ve tablo aynı adı gösterir.
 
 ## Giriş ve dar ekran
 
@@ -125,7 +139,7 @@ uyarlandı).
 - `tests/section.test.js` (tarayıcısız): `section.js` ders kitabı formülleriyle 1e-10, boşluklu/taşan durumlarda ayrı
   yazılmış kaba kuvvet sayımla örtüşür; dokuz daire türünün yönü de burada sınanır.
 - `tests/app.test.js` (sayfa betiği `section.page.js`): ekrandaki değerler, asal eksen adları, örtüşme uyarısı, Temizle,
-  fare/parmak/iki parmak, 500 ve 768 px düzeni. Pencere boyutu `runPage`'in üçüncü değişkenidir.
+  fare/parmak/iki parmak, hesap tablosu, 500–1920 px düzeni. Pencere boyutu `runPage`'in üçüncü değişkenidir.
 - `tests/startup.test.js`: uygulamayı başsız Chrome'da GERÇEK DOM ile açar
   (`tests/lib/browser.js` index.html kopyasına `tests/browser/startup.page.js`'i
   enjekte eder, sonuç `<pre id="__test">` içinde base64 JSON). Her hazır modelin

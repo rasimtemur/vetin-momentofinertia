@@ -8,7 +8,7 @@
 // Koordinatlar uygulamanın ızgarası: X SOLA, Y AŞAĞI (yarım/çeyrek adları ekrandaki yöne göre).
 'use strict';
 const { test, assert } = require('./lib/harness');
-const { partProps, partBounds, partsOverlap, sectionProps, principalInertia } = require('../section.js');
+const { partProps, partBounds, partsOverlap, sectionProps, calcTable, principalInertia } = require('../section.js');
 
 const EXACT = 1e-10;
 const PI = Math.PI;
@@ -116,6 +116,39 @@ test('kesit: katının dışına taşan ve birbiriyle örtüşen boşluklar', ()
     assert.equal(sectionProps([rect(0, 0, 10, 10)], [{ type: 'rect', ...rect(-1, -1, 11, 11) }]), null, 'malzeme kalmadı');
     assert.equal(sectionProps([]), null, 'boş kesit');
     assert.equal(sectionProps([rect(0, 0, 0, 10)]), null, 'sıfır genişlik');
+});
+
+test('hesap tablosu: satırların toplamı kesitin kendisidir (boşluk ve çeyrek daire dahil)', () => {
+    const solids = [rect(1000, 1000, 1120, 1020), rect(1000, 1020, 1020, 1100), disc(1020, 1020, 40, 'quarter-bl')];
+    const voids = [disc(1010, 1080, 5)];
+    const s = sectionProps(solids, voids), t = calcTable(solids, voids), k = t.sums;
+    assert.ok(t.additive, 'toplanabilir');
+    assert.close(k.A, s.area, EXACT, 'ΣA');
+    assert.close(k.Ax / k.A, t.xG, EXACT, 'x̄ = ΣA·x̄ᵢ/ΣA');
+    assert.close(k.Ay / k.A, t.yG, EXACT, 'ȳ = ΣA·ȳᵢ/ΣA');
+    assert.close(k.Ix0 + k.Ady2, s.Ix, EXACT, 'Ix');
+    assert.close(k.Iy0 + k.Adx2, s.Iy, EXACT, 'Iy');
+    assert.close(k.Ixy0 + k.Adxdy, s.Ixy, EXACT, 'Ixy');
+    assert.ok(t.rows[3].A < 0 && t.rows[3].Ix0 < 0, 'boşluğun katkısı eksi');
+    assert.ok(t.rows.every(r => r.x >= 0 && r.y >= 0), 'başlangıç köşede: koordinatlar artı');
+});
+
+test('hesap tablosu: uzaklıklar işaretli, L köşebent elle hesapla aynı', () => {
+    // Hazır model (ızgarada): dikey kol 10×100, yatay kol 50×10; G köşeden 45 ve 65 mm
+    const t = calcTable([rect(1020, 950, 1030, 1050), rect(970, 1040, 1020, 1050)]);
+    assert.deepEqual([t.xG, t.yG], [45, 65], 'G');
+    assert.deepEqual(t.rows.map(r => [r.A, r.x, r.y, r.dx, r.dy]), [[1000, 55, 50, 10, -15], [500, 25, 95, -20, 30]], 'satırlar');
+    assert.deepEqual(t.rows.map(r => r.Adxdy), [-150000, -300000], 'A·dx·dy');
+});
+
+test('hesap tablosu: parça toplamı geçersizse additive = false; simetride artık yok', () => {
+    const base = [rect(0, 0, 100, 40)];
+    assert.ok(!calcTable(base, [disc(0, 20, 10)]).additive, 'dışarı taşan boşluk');
+    assert.ok(!calcTable(base, [disc(40, 20, 10), disc(45, 20, 10)]).additive, 'örtüşen boşluklar');
+    assert.ok(calcTable(base, [disc(40, 20, 10), disc(60, 20, 10)]).additive, 'teğet boşluklar');
+    assert.equal(calcTable([]), null, 'boş');
+    const t = calcTable([rect(1000.1, 999.7, 1010.4, 1033), rect(1000.1, 1033, 1010.4, 1066.3)]);
+    t.rows.forEach(r => assert.equal(r.dx, 0, 'simetri ekseninde dx'));
 });
 
 test('örtüşme: değen kenar ve teğet örtüşme değildir, dar şerit örtüşmedir', () => {

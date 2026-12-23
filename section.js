@@ -199,6 +199,35 @@ function sectionProps(solids, voids = []) {
     return { area: A, centroidX: x, centroidY: y, Ix, Iy, Ixy, ...bounds };
 }
 
+// Hesap tablosu: her parçanın toplama katkısı. x, y sınır kutusunun (xMin, yMin) köşesinden, dx, dy ağırlık
+// merkezinden, hepsi eksen yönünde İŞARETLİ ölçülür; boşluğun alanı ve ataletleri eksidir. additive: parça
+// katkılarının toplamı kesitin kendisi mi. Boşluk katının dışına taşıyor ya da başka bir boşlukla örtüşüyorsa
+// ΣA gerçek alandan küçük kalır (iki durum da aynı yönde saptırır) ve parça tablosu yanlış olurdu.
+function calcTable(solids, voids = []) {
+    const s = sectionProps(solids, voids);
+    if (!s) return null;
+    const size = Math.max(s.xMax - s.xMin, s.yMax - s.yMin);
+    const clean = v => (Math.abs(v) < 1e-9 * size ? 0 : v);     // simetride kalan yuvarlama artığı
+    const row = (part, sign) => {
+        const p = partProps(part), A = sign * p.A;
+        const x = p.x - s.xMin, y = p.y - s.yMin, dx = clean(p.x - s.centroidX), dy = clean(p.y - s.centroidY);
+        return {
+            A, x, y, dx, dy, Ax: A * x, Ay: A * y,
+            Ix0: sign * p.Ix, Iy0: sign * p.Iy, Ixy0: sign * p.Ixy,
+            Ady2: A * dy * dy, Adx2: A * dx * dx, Adxdy: A * dx * dy
+        };
+    };
+    const rows = [...solids.map(p => row(p, 1)), ...voids.map(p => row(p, -1))];
+    const sums = {};
+    ['A', 'Ax', 'Ay', 'Ix0', 'Iy0', 'Ixy0', 'Ady2', 'Adx2', 'Adxdy'].forEach(k => {
+        sums[k] = rows.reduce((t, r) => t + r[k], 0);
+    });
+    return {
+        rows, sums, xG: s.centroidX - s.xMin, yG: s.centroidY - s.yMin,
+        additive: Math.abs(sums.A - s.area) <= 1e-8 * s.area
+    };
+}
+
 // Asal atalet momentleri. phi: I1 (en büyük) ekseninin x ekseninden y'ye doğru açısı, (−90°, 90°].
 // Simetrik kesitte Ixy ve Ix − Iy yuvarlama artığı kalabilir; sıfırlanmazsa φ rastgele bir açı gösterirdi.
 function principalInertia(Ix, Iy, Ixy) {
@@ -210,5 +239,5 @@ function principalInertia(Ix, Iy, Ixy) {
 }
 
 if (typeof module !== 'undefined') {
-    module.exports = { partProps, partBounds, partsOverlap, sectionProps, principalInertia };
+    module.exports = { partProps, partBounds, partsOverlap, sectionProps, calcTable, principalInertia };
 }

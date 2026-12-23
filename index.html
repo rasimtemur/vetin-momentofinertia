@@ -273,6 +273,14 @@
             </div>
 
             <div class="toggle-row">
+                <span class="toggle-label" data-i18n="calcTable">Hesap Tablosu</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="cbCalcTable" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="toggle-row">
                 <span class="toggle-label" data-i18n="show3DView">3B Görünüm</span>
                 <label class="toggle-switch">
                     <input type="checkbox" id="cb3DView">
@@ -534,6 +542,21 @@
 
             <canvas id="mainCanvas"></canvas>
         </div>
+
+        <!-- Canlı hesap tablosu (calc_table.js) -->
+        <section id="calcTablePanel" class="calc-panel" style="display: none;" aria-labelledby="calcTableTitle">
+            <div class="calc-header">
+                <h3 id="calcTableTitle" data-i18n="calcTable">Hesap Tablosu</h3>
+                <div class="calc-steps">
+                    <button type="button" data-calc-step="G" aria-pressed="true">1. <span data-i18n="calcCentroid">Ağırlık merkezi</span></button>
+                    <button type="button" data-calc-step="x" aria-pressed="false">2. I<sub>x</sub></button>
+                    <button type="button" data-calc-step="y" aria-pressed="false">3. I<sub>y</sub></button>
+                    <button type="button" data-calc-step="xy" aria-pressed="false">4. I<sub>xy</sub></button>
+                </div>
+                <button type="button" id="calcTableClose" class="calc-close" data-i18n-title="startupClose" title="Kapat">×</button>
+            </div>
+            <div id="calcTableBody" class="calc-body"></div>
+        </section>
 
     </div>
 
@@ -981,6 +1004,7 @@
     </div>
 
     <script src="./section.js"></script>
+    <script src="./calc_table.js"></script>
     <script src="./script.js"></script>
     <script src="./script3d.js"></script>
     <script>

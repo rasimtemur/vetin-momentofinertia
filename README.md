@@ -87,6 +87,16 @@ Upon modification of the cross-section, the following quantities are computed an
 - I<sub>x'</sub>, I<sub>y'</sub>, I<sub>x'y'</sub> — moments of inertia on an axis system rotated by an arbitrary angle φ
 - The rotated x′–y′ axes can be shown on the drawing
 
+### Live Calculation Table
+
+A panel below the drawing shows how the results are obtained and updates while parts are drawn or moved. Its four steps follow a hand calculation:
+
+1. **Centroid** — A, x̄<sub>i</sub>, ȳ<sub>i</sub>, A·x̄<sub>i</sub>, A·ȳ<sub>i</sub> for each part, measured from point O marked on the drawing
+2. **I<sub>x</sub>** and 3. **I<sub>y</sub>** — signed distances, each part's own moment of inertia with its formula, and the A·d² (Steiner) terms
+4. **I<sub>xy</sub>** — own product of inertia and A·d<sub>x</sub>·d<sub>y</sub>
+
+Pointing at a row highlights the part on the drawing and vice versa. Openings from project files appear as negative rows. The panel can be closed; the choice is remembered.
+
 ### Graphical Output
 
 The main canvas renders the following overlays simultaneously, each toggleable independently:
@@ -97,7 +107,7 @@ The main canvas renders the following overlays simultaneously, each toggleable i
 | **Principal Axes** | Rotated axis system aligned with the principal inertia directions |
 | **Dimension Lines** | Overall section dimensions |
 | **Element Boundaries** | Individual primitive outlines |
-| **Element Centroids** | Centroid markers for each primitive |
+| **Element Centroids** | Centroid marker, name and signed distances d<sub>x</sub>, d<sub>y</sub> of each primitive |
 | **Geometric Centroid** | Centroid of the composite section |
 
 ### 3D Visualisation
@@ -170,6 +180,7 @@ momentofinertia/
 ├── sw.js                   # Service Worker (offline caching)
 │
 ├── section.js              # Section properties: closed-form parts, parallel axis theorem (no DOM)
+├── calc_table.js           # Live calculation table
 ├── script.js               # Canvas drawing, input handling, UI logic
 ├── script3d.js             # Three.js 3D visualisation module
 ├── poly_utils.js           # Polygon boolean operation utilities

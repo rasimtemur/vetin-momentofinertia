@@ -60,6 +60,54 @@ test('uygulama: iki parmak yakınlaştırır, eleman eklemez; sonraki çizim ça
     assert.deepEqual(r.cancelled, { n: 3, drawing: false }, 'kesilen hareket eleman eklemez');
 });
 
+test('tablo: dört adım L köşebentte elle hesapla aynı ve sonuç paneliyle tutarlı', () => {
+    const r = page('table');
+    assert.deepEqual(r.openByDefault, [true, true], 'açık gelir');
+    const { G, x, y, xy } = r.steps;
+    assert.deepEqual(G.cells.slice(1), [['D1', '1000', '55', '50', '55000', '50000'], ['D2', '500', '25', '95', '12500', '47500'],
+        ['Σ', '1500', '', '', '67500', '97500']], 'ağırlık merkezi');
+    assert.ok(G.result.includes('67500 / 1500 = 45 mm') && G.result.includes('97500 / 1500 = 65 mm'), G.result);
+    // Ix = 10·100³/12 + 1000·15² + 50·10³/12 + 500·30² = 1 512 500
+    assert.deepEqual(x.cells.slice(1), [['D1', '1000', '−15', '10·100³/12 = 833333.33', '225000', '1058333.33'],
+        ['D2', '500', '30', '50·10³/12 = 4166.67', '450000', '454166.67'], ['Σ', '1500', '', '837500', '675000', '1512500']], 'Ix');
+    assert.ok(x.result.endsWith('837500 + 675000 = 1512500 mm⁴'), x.result);
+    assert.ok(y.result.endsWith('= 412500 mm⁴'), y.result);
+    assert.deepEqual(xy.cells[1], ['D1', '1000', '10', '−15', '0', '−150000', '−150000'], 'Ixy işareti dx·dy’den');
+    assert.ok(xy.result.endsWith('0 + (−450000) = −450000 mm⁴'), xy.result);
+    assert.deepEqual(r.pressed, ['xy'], 'seçili adım');
+});
+
+test('tablo: satır ile çizim birbirini vurgular; parça adı listede ve tabloda aynı', () => {
+    const r = page('table');
+    assert.deepEqual(r.highlight, { changed: true, row: [false, true], cleared: true }, 'tablodan tuvale');
+    assert.deepEqual(r.fromCanvas, [true, false], 'tuvalden tabloya');
+    assert.deepEqual(r.names, ['Ya1', 'Ya1'], 'yarım daire adı');
+    assert.ok(r.halfX[3].startsWith('(π/8 − 8/9π)·60⁴ = 1422450'), 'yarım daire formülü: ' + r.halfX[3]);
+    assert.ok(r.voidXY[4].startsWith('(1/8 − 4/9π)·20⁴ = −'), 'boşlukta çift eksi yok: ' + r.voidXY[4]);
+    assert.deepEqual(r.en, ['Calculation Table', 'Part'], 'dil');
+});
+
+test('tablo: sonuç verilemeyince sayı değil neden yazılır', () => {
+    const r = page('table');
+    assert.ok(r.empty.includes('kesit çizin'), 'boş: ' + r.empty);
+    assert.ok(r.overlap.includes('örtüşüyor'), 'örtüşme: ' + r.overlap);
+    assert.ok(r.notAdditive.startsWith('Boşluklar'), 'taşan boşluk: ' + r.notAdditive);
+});
+
+test('tablo: kapatma kaydedilir, tuval yeri geri alır', () => {
+    const r = page('table');
+    assert.deepEqual(r.closed, { open: false, pref: 'off', grew: true, visible: 0 });
+    assert.deepEqual(r.reopened, { pref: 'on', same: true });
+});
+
+test('düzen: alçak ekranda çizim araçları tablonun altında kalmaz', () => {
+    ['1366,768', '1440,900', '1920,1080'].forEach(size => {
+        const r = page('layout', size);
+        assert.ok(r.toolsInside, size + ': araç çubuğu tuvale sığmıyor');
+        assert.ok(r.table.top >= r.canvasBox.bottom - 1, size + ': tablo tuvalin altında');
+    });
+});
+
 test('düzen: dar ekranda tuval tam genişlikte, sonuçlar altında, taşan öğe yok', () => {
     [['500,900', 500], ['768,1024', 740]].forEach(([size, min]) => {
         const r = page('layout', size);
