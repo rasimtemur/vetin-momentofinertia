@@ -1,13 +1,16 @@
-const CACHE_NAME = 'vetin-momentofinertia-v5';
+const CACHE_NAME = 'vetin-momentofinertia-v6';
 // Aynı kökte başka vetin uygulamaları da önbellek tutar: yalnız bu önekle başlayanlar silinir
 const CACHE_PREFIX = 'vetin-momentofinertia-';
 const ASSETS = [
     './index.html',
     './style.css',
+    './section.js',
     './script.js',
     './script3d.js',
     './translations.js',
     './poly_utils.js',
+    './vendor/three.min.js',
+    './vendor/polybool.min.js',
     './logo.svg',
     './IUC.svg',
     './icon-192.png',

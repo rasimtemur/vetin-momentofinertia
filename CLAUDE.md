@@ -10,15 +10,15 @@ uyarlandı).
 | Dosya | İçerik |
 |---|---|
 | `index.html` | Kabuk; açılış ekranı (`#startupModal`), uygulama değiştirici (`#appSwitcherMenu`) |
-| `script.js` | Hesap, tuval çizimi, arayüz, dosya aç/kaydet, açılış ekranı — tek dosya |
+| `section.js` | Hesap çekirdeği: kapalı form parça özellikleri, Steiner, örtüşme denetimi, asal eksen. DOM'suz, Node'da da yüklenir |
+| `script.js` | Tuval çizimi, giriş (fare/dokunma), arayüz, dosya aç/kaydet, açılış ekranı — tek dosya |
 | `script3d.js` | Three.js 3B görünüm |
 | `poly_utils.js` | PolyBool ile birleşik çokgen (SVG dışa aktarım) |
 | `translations.js` | 33 dil, tek sözlük; `t()`, `setLanguage()`, `languageChanged` olayı |
 | `style.css` | Temalar (light / dark / blueprint) |
 | `sw.js` | PWA önbelleği; dosya değişince `CACHE_NAME` sürümü artırılır |
 | `tests/` | `node tests/run.js` (bkz. Doğrulama) |
-
-three.js ve PolyBool CDN'den gelir (yerel kopya yok).
+| `vendor/` | three.js r128 ve PolyBool yerel kopyası. CDN yanıtı (`type !== basic`) önbelleğe alınamadığından çevrimdışı 3B açılmıyordu |
 
 ## Dil ve üslup
 
@@ -33,10 +33,25 @@ three.js ve PolyBool CDN'den gelir (yerel kopya yok).
   2000 × 2000'dir ve elle çizilen kesitler merkeze (1000, 1000) düşer. İki eksen
   birden ters olduğundan Ixy ve φ matematik eksenlerindekiyle (x sağa, y yukarı) aynıdır.
 - Yarım/çeyrek daire alt türleri (`half-top`, `quarter-tr`, …) EKRANDAKİ yöne göre adlandırılır.
-- `hesaplaAtalet()` 1 mm'lik ızgarada sayısal integral alır: tam sayı köşeli
-  dikdörtgenlerde sonuç kapalı formla %0.03 içinde, eğri sınırda %0.1 içinde örtüşür.
-- Katı parçalar çakışamaz (`checkIntersectionExists`); bitişik kenarlar serbesttir.
+- Hesap **kapalı formdur** (`sectionProps`): parçanın kendi ataleti + A·d². 1 mm'lik ızgarada sayısal integrale
+  dönülmemeli: hatası 1/h² mertebesindeydi (100 × 1 mm'de Ix = 0) ve doğru çözen öğrenciyi yanıltıyordu.
+- Dosyada boşluk varsa parça toplamı yetmez (boşluk katıdan taşabilir, boşluklar örtüşebilir): `stripMoments`
+  net kesitin yatay aralıklarını kesin bulup y boyunca Gauss–Legendre uygular; içteki boşlukta kapalı formla 1e-10.
+- Katı parçalar çakışamaz (`checkIntersectionExists` → `partsOverlap`); bitişik kenarlar serbesttir. Denetim
+  örnekleme değil alan farkıdır: kaçan dar bir örtüşme kapalı formda iki kez sayılırdı. Örtüşmede
+  (`sectionOverlaps`) sonuçlar "—" olur ve durum satırı nedenini yazar; 0 yazmak "atalet sıfır" demekti.
+- φ, I₁ (en büyük) ekseninin x'ten y'ye açısıdır, (−90°, 90°]. Çizimde asal eksenler "1" ve "2" adını taşır ve
+  paneldeki I₁, I₂ ile eşleşir; "daha yatay olan xp'dir" kuralına dönülmemeli (|φ| > 45° iken I₂'yi öne çıkarıyordu).
 - Kesme (delik) araçları arayüzden kaldırıldı; `holes` yalnız dosyadan gelebilir.
+
+## Giriş ve dar ekran
+
+- Tuval Pointer Events dinler (`onPointerDown` …) ve `onMouseDown/Move/Up`'a aktarır. İkinci parmak başlamış çizimi
+  iptal eder (`cancelDrag`) ve kaydırma/yakınlaştırma başlatır; iki parmaktan kalan tek parmak çizim yapmaz.
+  Parmakta tutamaçlara `TOUCH_PAD` payı eklenir, küçük parçada pay daralır ki gövde de tutulabilsin.
+- 900 px altında sayfa dikey akar (`style.css` sonu): `#left-panel` `display: contents` ile çözülür, sıra logo →
+  tuval → sonuçlar → ayarlar → altlık. Tuvalin kendisi `touch-action: none` olduğundan yüksekliği 65vh'dir:
+  sayfayı kaydıracak yer kalmalı.
 
 ## Tercihler (localStorage)
 
@@ -106,13 +121,16 @@ three.js ve PolyBool CDN'den gelir (yerel kopya yok).
 ## Doğrulama
 
 - `node tests/run.js` (süzgeç: `node tests/run.js "hazır model"`). Bağımlılık yok;
-  tarayıcı testleri yerel Chrome ister (`CHROME` ortam değişkeni), three.js CDN'den
-  geldiği için ağ gerekir.
+  tarayıcı testleri yerel Chrome ister (`CHROME` ortam değişkeni); ağ gerekmez.
+- `tests/section.test.js` (tarayıcısız): `section.js` ders kitabı formülleriyle 1e-10, boşluklu/taşan durumlarda ayrı
+  yazılmış kaba kuvvet sayımla örtüşür; dokuz daire türünün yönü de burada sınanır.
+- `tests/app.test.js` (sayfa betiği `section.page.js`): ekrandaki değerler, asal eksen adları, örtüşme uyarısı, Temizle,
+  fare/parmak/iki parmak, 500 ve 768 px düzeni. Pencere boyutu `runPage`'in üçüncü değişkenidir.
 - `tests/startup.test.js`: uygulamayı başsız Chrome'da GERÇEK DOM ile açar
   (`tests/lib/browser.js` index.html kopyasına `tests/browser/startup.page.js`'i
   enjekte eder, sonuç `<pre id="__test">` içinde base64 JSON). Her hazır modelin
   kartına tıklanır; `loadProjectData` yolundan geçtiği, çakışma olmadığı, A, x̄, ȳ,
-  Ix, Iy, Ixy (L'de I1, I2, φ) değerlerinin KAPALI FORMLA %0.2 içinde örtüştüğü ve
+  Ix, Iy, Ixy (L'de I1, I2, φ) değerlerinin KAPALI FORMLA 1e-9 içinde örtüştüğü ve
   görünümün kesite sığdırıldığı sınanır. Beklenen değerler uygulamadan alınmadı;
   türetilişleri test dosyasının başında yazılıdır.
 - `tests/translations.test.js`: açılış ekranının bütün anahtarları 33 dilde var mı,

@@ -2601,3 +2601,81 @@ body.color-mode-3 .popup-panel {
     .ps-about-modal-left { padding: 24px; }
     .ps-about-modal-right { padding: 24px; }
 }
+
+/* Sonuç verilemeyen durum (örtüşen parçalar): bütün temalarda okunur kırmızı */
+.status-label.warning,
+[data-theme="dark"] .status-label.warning,
+[data-theme="blueprint"] .status-label.warning {
+    background: #FDE7E9;
+    border-color: #C50F1F;
+    color: #8A0A15;
+    right: 12px;
+    width: fit-content;
+}
+
+/* === DAR EKRAN (telefon, dik tablet) ===
+   Yan yana üç sütun tuvali 0 px'e kadar sıkıştırıyordu. Burada sayfa dikey akar: logo → tuval → sonuçlar →
+   ayarlar → altlık. Sol panel display: contents ile çözülür ki çocukları tuvalin üstüne ve altına dağılabilsin. */
+@media (max-width: 900px) {
+    body {
+        flex-direction: column;
+        height: auto;
+        min-height: 100vh;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    #left-panel { display: contents; }
+    #left-panel .logo-container,
+    #left-panel .panel-content,
+    #left-panel .left-panel-footer {
+        box-sizing: border-box;
+        background-color: var(--fluent-layer-fill-default);
+        border: 1px solid var(--fluent-stroke-color-default);
+        border-radius: var(--fluent-border-radius);
+        margin: 0 10px;
+        width: auto;
+    }
+    /* Menüleri tuvalin ve sonuçların üstüne taşar */
+    #left-panel .logo-container { order: 0; margin-top: 10px; z-index: 30; }
+    #left-panel .left-panel-footer { order: 4; margin: 10px; position: relative; z-index: 20; }
+    #left-panel .panel-content { order: 3; flex: none; overflow: visible; margin-top: 10px; }
+    .panel-logo { padding: 8px; max-height: 40px; }
+
+    #middle-area { order: 1; flex: none; height: auto; padding: 10px; overflow: visible; }
+    #middle-area > #center-panel { flex: 1; height: 65vh; min-height: 380px; }
+
+    #right-panel,
+    body.view-3d-active #right-panel {
+        order: 2;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        align-items: start;
+        gap: 10px;
+        width: auto;
+        min-width: 0;
+        height: auto;
+        margin: 0 10px;
+        overflow: visible;
+    }
+
+    /* Çizim araçları tuvalin üstünde yatay şerit */
+    .drawing-tools-panel {
+        flex-flow: row wrap;
+        gap: 4px;
+        top: 48px;
+        padding: 5px;
+        max-width: calc(100% - 20px);
+        box-sizing: border-box;
+    }
+    .drawing-tools-title { display: none; }
+    .drawing-tools-panel .tool-btn-vertical { width: 32px; height: 32px; }
+
+    .status-label { right: 12px; width: fit-content; }
+
+    /* 3B görünüm tuvalin altına iner. !important: sürüklenen ayırıcının yazdığı satır içi genişliği ezer */
+    #middle-area.view-3d-active { flex-direction: column; }
+    #middle-area.view-3d-active #center-panel { flex: none !important; }
+    #middle-area.view-3d-active #panel-resizer { display: none !important; }
+    #middle-area.view-3d-active #panel-3d { flex: none; height: 60vh; margin: 10px 0 0; }
+}

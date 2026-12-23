@@ -175,6 +175,9 @@ let drawEnd = { x: 0, y: 0 };
 let isPanning = false;
 let panStart = { x: 0, y: 0 };
 
+// Parçalar örtüşüyor mu (hesapla() günceller): sonuç yerine "—" ve durum satırında uyarı gösterilir
+let sectionOverlaps = false;
+
 // Hesaplanan değerler
 let calc = {
     // Geometrik
@@ -1109,10 +1112,11 @@ function setupEventListeners() {
     }
 
     // Canvas mouse olayları
-    canvas.addEventListener('mousedown', onMouseDown);
-    canvas.addEventListener('mousemove', onMouseMove);
-    canvas.addEventListener('mouseup', onMouseUp);
-    canvas.addEventListener('mouseleave', onMouseUp);
+    canvas.addEventListener('pointerdown', onPointerDown);
+    canvas.addEventListener('pointermove', onPointerMove);
+    canvas.addEventListener('pointerup', onPointerUp);
+    canvas.addEventListener('pointercancel', onPointerCancel);
+    canvas.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') onMouseUp(e); });
     canvas.addEventListener('wheel', onWheel);
 }
 
@@ -1184,6 +1188,11 @@ function updateStatus() {
         move: "Modeli düzenle",
         pan: "Çizimi taşı"
     };
+    statusLabel.classList.toggle('warning', sectionOverlaps);
+    if (sectionOverlaps) {
+        statusLabel.textContent = "⚠️ " + t('statusOverlap');
+        return;
+    }
     const msg = messages[currentTool] || t('statusReady');
     statusLabel.textContent = "🚧 " + msg;
 }
@@ -1282,14 +1291,96 @@ function updateMode() {
 }
 
 // === MOUSE OLAYLARI ===
+// Fare, kalem ve parmak tek yoldan geçer (Pointer Events). Tek parmak seçili aracı kullanır; ikinci parmak
+// değince başlamış çizim iptal edilir ve iki parmakla kaydırma/yakınlaştırma başlar.
+const TOUCH_PAD = 12;               // px: parmakla tutulabilsin diye tutamaçların çevresine eklenen pay
+const touches = new Map();          // pointerId → { x, y } (tuval koordinatı)
+let pinch = null;                   // { dist, zoom, anchor: ızgara noktası }
+let touchPad = 0;
+
+function pointerPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+}
+
+function pinchState() {
+    const [a, b] = [...touches.values()];
+    return { mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, dist: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) };
+}
+
+function onPointerDown(e) {
+    const isTouch = e.pointerType === 'touch';
+    touchPad = isTouch ? TOUCH_PAD : 0;
+    if (isTouch) {
+        touches.set(e.pointerId, pointerPos(e));
+        if (touches.size === 2) {
+            cancelDrag();
+            const { mid, dist } = pinchState();
+            pinch = { dist, zoom: viewState.zoom, anchor: screenToGrid(mid.x, mid.y) };
+        }
+        if (pinch || touches.size > 1) return;
+    }
+    onMouseDown(e);
+}
+
+function onPointerMove(e) {
+    if (e.pointerType === 'touch') {
+        if (!touches.has(e.pointerId)) return;
+        touches.set(e.pointerId, pointerPos(e));
+        if (pinch) {
+            if (touches.size === 2) applyPinch();
+            return;
+        }
+    }
+    onMouseMove(e);
+}
+
+function onPointerUp(e) {
+    if (e.pointerType === 'touch') {
+        touches.delete(e.pointerId);
+        // İki parmaktan geriye kalan parmak çizime başlamaz: hepsi kalkana kadar beklenir
+        if (pinch) {
+            if (touches.size === 0) pinch = null;
+            return;
+        }
+    }
+    onMouseUp(e);
+}
+
+function onPointerCancel(e) {
+    touches.delete(e.pointerId);
+    if (touches.size === 0) pinch = null;
+    cancelDrag();
+}
+
+// Yarım kalan çizimi eleman eklemeden bırakır; taşınan/boyutlanan eleman son konumunda kalır
+function cancelDrag() {
+    isDrawing = isPanning = isResizing = isMoving = false;
+    activeHandle = null;
+    currentDraftSubtype = null;
+    dimensionLabel.style.display = 'none';
+    draw();
+}
+
+// Parmakların ortasındaki ızgara noktası parmakların altında kalır
+function applyPinch() {
+    const { mid, dist } = pinchState();
+    viewState.zoom = Math.max(viewState.minZoom, Math.min(viewState.maxZoom, pinch.zoom * dist / pinch.dist));
+    const p = gridToScreen(pinch.anchor.x, pinch.anchor.y);
+    viewState.panX += mid.x - p.x;
+    viewState.panY += mid.y - p.y;
+    constrainView();
+    draw();
+}
+
 function onMouseDown(e) {
     const rect = canvas.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
 
     if (deleteButtonBounds && e.button === 0) {
-        if (x >= deleteButtonBounds.x && x <= deleteButtonBounds.x + deleteButtonBounds.w &&
-            y >= deleteButtonBounds.y && y <= deleteButtonBounds.y + deleteButtonBounds.h) {
+        if (x >= deleteButtonBounds.x - touchPad / 2 && x <= deleteButtonBounds.x + deleteButtonBounds.w + touchPad / 2 &&
+            y >= deleteButtonBounds.y - touchPad / 2 && y <= deleteButtonBounds.y + deleteButtonBounds.h + touchPad / 2) {
 
             // Delete Action
             if (selectedElement) {
@@ -1791,6 +1882,8 @@ function hitTestElements(sx, sy) {
     if (editMode) {
         for (let i = rectangles.length - 1; i >= 0; i--) {
             const r = rectangles[i];
+            // Küçük parçada pay gövdeyi örtmesin: ortasından tutup taşımak da mümkün kalmalı
+            const pad = Math.min(touchPad, Math.min(Math.abs(r.x2 - r.x1), Math.abs(r.y2 - r.y1)) * viewState.zoom / 4);
             const handles = [
                 { key: 'tl', gx: Math.min(r.x1, r.x2), gy: Math.min(r.y1, r.y2) },
                 { key: 'tr', gx: Math.max(r.x1, r.x2), gy: Math.min(r.y1, r.y2) },
@@ -1804,7 +1897,7 @@ function hitTestElements(sx, sy) {
             for (const c of handles) {
                 const sp = gridToScreen(c.gx, c.gy);
                 const { hw, hh } = getHandleHalfSize(c.key);
-                if (Math.abs(sx - sp.x) <= hw && Math.abs(sy - sp.y) <= hh) {
+                if (Math.abs(sx - sp.x) <= hw + pad && Math.abs(sy - sp.y) <= hh + pad) {
                     return { type: 'rectangle', index: i, handle: c.key };
                 }
             }
@@ -1907,10 +2000,11 @@ function hitTestElements(sx, sy) {
                 ];
             }
 
+            const pad = Math.min(touchPad, c.r * viewState.zoom / 4);
             for (const h of handles) {
                 const hp = gridToScreen(h.gx, h.gy);
                 const { w, h: hh } = getHandleSize(h.key);
-                if (Math.abs(sx - hp.x) <= w && Math.abs(sy - hp.y) <= hh) {
+                if (Math.abs(sx - hp.x) <= w + pad && Math.abs(sy - hp.y) <= hh + pad) {
                     return { type: 'circle', index: i, handle: h.key };
                 }
             }
@@ -2157,7 +2251,7 @@ function loadProjectData(data) {
     updatePointList();
     updateAll();
 
-    if (statusLabel) statusLabel.textContent = t('statusReady');
+    if (statusLabel && !sectionOverlaps) statusLabel.textContent = t('statusReady');
 }
 
 function handleFileSelect(event) {
@@ -2480,15 +2574,7 @@ function updatePointList() {
 }
 
 function calculateShapeArea(shape) {
-    if (shape.x1 !== undefined || shape.type === 'rect') {
-        return Math.abs(shape.x1 - shape.x2) * Math.abs(shape.y1 - shape.y2);
-    } else {
-        const subtype = shape.subtype || 'full';
-        const fullArea = Math.PI * shape.r * shape.r;
-        if (subtype.startsWith('half')) return fullArea / 2;
-        if (subtype.startsWith('quarter')) return fullArea / 4;
-        return fullArea;
-    }
+    return partProps(shape).A;
 }
 
 function updateShapesList() {
@@ -2647,195 +2733,10 @@ function updateForcesList() {
 
 // === HESAPLAMA FONKSİYONLARI ===
 // === HESAPLAMA FONKSİYONLARI ===
+// Yalnız katılar denetlenir: boşluklar katıları deler, birbirleriyle de örtüşebilir
 function checkIntersectionExists() {
-    // Sadece Katı-Katı çakışmalarını kontrol et
-    // (Delikler çakışabilir veya katıları delebilir, bu normaldir)
-    
-    // 1. Rectangle - Rectangle
-    for (let i = 0; i < rectangles.length; i++) {
-        for (let j = i + 1; j < rectangles.length; j++) {
-            if (rectsIntersect(rectangles[i], rectangles[j])) return true;
-        }
-    }
-
-    // 2. Circle - Circle
-    for (let i = 0; i < circles.length; i++) {
-        for (let j = i + 1; j < circles.length; j++) {
-            const c1 = circles[i];
-            const c2 = circles[j];
-            const dx = c1.cx - c2.cx;
-            const dy = c1.cy - c2.cy;
-            const dist = Math.sqrt(dx*dx + dy*dy);
-            // Basit kontrol: Merkezler arası mesafe < (r1 + r2)
-            // Daha hassas kontrol (Yarım/Çeyrek daireler için) gerekebilir ama
-            // şimdilik bounding circle kontrolü yeterli mi?
-            // "Asla çakışamaz" dediği için katıların herhangi bir noktada örtüşmesi yasak.
-            // Bounding Circle çakışması kesin çakışma demek değildir (Subtype varsa).
-            // Ancak tam daireler için kesin. Subtype için bounding box kontrolü daha iyi olabilir.
-            
-            // Subtype varsa, Bounding Box kontrolü yapalım
-            if (shapesIntersect(c1, c2)) return true;
-        }
-    }
-
-    // 3. Rectangle - Circle
-    for (let i = 0; i < rectangles.length; i++) {
-        for (let j = 0; j < circles.length; j++) {
-            if (shapesIntersect(rectangles[i], circles[j])) return true;
-        }
-    }
-
-    return false;
-}
-
-function isPointStrictlyInside(px, py, shape) {
-    const eps = 1e-5;
-    if (shape.x1 !== undefined) { // Rect
-        const x1 = Math.min(shape.x1, shape.x2);
-        const x2 = Math.max(shape.x1, shape.x2);
-        const y1 = Math.min(shape.y1, shape.y2);
-        const y2 = Math.max(shape.y1, shape.y2);
-        return px > x1 + eps && px < x2 - eps && py > y1 + eps && py < y2 - eps;
-    } else { // Circle/Arc
-        const dx = px - shape.cx;
-        const dy = py - shape.cy;
-        const distSq = dx * dx + dy * dy;
-        const r = shape.r;
-        
-        if (distSq >= (r - eps) * (r - eps)) return false;
-
-        const subtype = shape.subtype || 'full';
-        if (subtype === 'full') return true;
-
-        if (subtype === 'half-top') return py < shape.cy - eps;
-        if (subtype === 'half-bottom') return py > shape.cy + eps;
-        if (subtype === 'half-left') return px > shape.cx + eps; 
-        if (subtype === 'half-right') return px < shape.cx - eps; 
-
-        // Quarters
-        // TR: Top & Right
-        if (subtype === 'quarter-tr') return px < shape.cx - eps && py < shape.cy - eps;
-        // TL: Top & Left
-        if (subtype === 'quarter-tl') return px > shape.cx + eps && py < shape.cy - eps;
-        // BL: Bottom & Left
-        if (subtype === 'quarter-bl') return px > shape.cx + eps && py > shape.cy + eps;
-        // BR: Bottom & Right
-        if (subtype === 'quarter-br') return px < shape.cx - eps && py > shape.cy + eps;
-
-        return true;
-    }
-}
-
-function detailedShapeIntersection(s1, s2) {
-    // Get overlap bbox
-    const b1 = getShapeBBox(s1);
-    const b2 = getShapeBBox(s2);
-
-    const ix1 = Math.max(b1.x1, b2.x1);
-    const ix2 = Math.min(b1.x2, b2.x2);
-    const iy1 = Math.max(b1.y1, b2.y1);
-    const iy2 = Math.min(b1.y2, b2.y2);
-
-    // Strict overlap size check (Must have Area)
-    if (ix2 - ix1 < 1e-4 || iy2 - iy1 < 1e-4) return false;
-
-    // Check center points first (optimization)
-    const midX = (ix1 + ix2) / 2;
-    const midY = (iy1 + iy2) / 2;
-    if (isPointStrictlyInside(midX, midY, s1) && isPointStrictlyInside(midX, midY, s2)) return true;
-
-    // Adaptive step size
-    // If overlap is small, use finer step to avoid missing it due to strict edge exclusion
-    let step = 2;
-    if (ix2 - ix1 < 4 || iy2 - iy1 < 4) step = 0.5;
-
-    for (let x = ix1; x <= ix2; x += step) {
-        for (let y = iy1; y <= iy2; y += step) {
-            if (isPointStrictlyInside(x, y, s1) && isPointStrictlyInside(x, y, s2)) {
-                return true;
-            }
-        }
-    }
-    
-    return false;
-}
-
-function shapesIntersect(s1, s2) {
-    // Genel Bounding Box Kontrolü
-    const b1 = getShapeBBox(s1);
-    const b2 = getShapeBBox(s2);
-
-    if (b1.x2 <= b2.x1 || b1.x1 >= b2.x2 || b1.y2 <= b2.y1 || b1.y1 >= b2.y2) {
-        return false;
-    }
-
-    // Both are Full Circle -> Analytic Check
-    if (s1.cx !== undefined && s2.cx !== undefined && 
-        (!s1.subtype || s1.subtype === 'full') && 
-        (!s2.subtype || s2.subtype === 'full')) {
-        
-        const dist = Math.sqrt(Math.pow(s1.cx - s2.cx, 2) + Math.pow(s1.cy - s2.cy, 2));
-        return dist < (s1.r + s2.r) - 1e-5;
-    }
-    
-    // For all other cases (Rect vs Partial, Partial vs Partial, Rect vs FullCircle?),
-    // use detailed sampling to respect visual shapes.
-    // Rect vs FullCircle could use rectCircleIntersect, but detailedShapeIntersection is more uniform
-    // given we need to be careful about rectCircleIntersect treating partials as full.
-    
-    return detailedShapeIntersection(s1, s2);
-}
-
-function getShapeBBox(s) {
-    if (s.x1 !== undefined) {
-        return {
-            x1: Math.min(s.x1, s.x2), x2: Math.max(s.x1, s.x2),
-            y1: Math.min(s.y1, s.y2), y2: Math.max(s.y1, s.y2)
-        };
-    } else {
-        // Circle BBox based on subtype
-        const cx = s.cx, cy = s.cy, r = s.r;
-        const subtype = s.subtype || 'full';
-        let x1=cx-r, x2=cx+r, y1=cy-r, y2=cy+r;
-        
-        if (subtype === 'half-top') { y2 = cy; }
-        else if (subtype === 'half-bottom') { y1 = cy; }
-        else if (subtype === 'half-left') { x1 = cx; } // Left part is Right in Grid? No. Left part (larger X) -> x1=cx, x2=cx+r
-        // WAIT. Grid X-left. Larger X is Left.
-        // half-left: px >= cx. Bounds [cx, cx+r]. Correct.
-        else if (subtype === 'half-right') { x2 = cx; } // Right part (smaller X) -> [cx-r, cx].
-        
-        // Similar for quarters...
-        // For simplicity, using Full Circle BBox is safer (over-conservative) but might annoy user.
-        // Let's use Full Circle BBox for safety against complex shapes checks for now.
-        // Correct BB logic is implemented in drawDimensions, can copy if needed.
-        // Keeping it simple: Full BBox for intersection check
-        return { x1: cx-r, x2: cx+r, y1: cy-r, y2: cy+r };
-    }
-}
-
-function rectCircleIntersect(rect, circle) {
-    const rx = Math.min(rect.x1, rect.x2);
-    const ry = Math.min(rect.y1, rect.y2);
-    const rw = Math.abs(rect.x2 - rect.x1);
-    const rh = Math.abs(rect.y2 - rect.y1);
-    
-    // Find closest point on rect to circle center
-    let testX = circle.cx;
-    let testY = circle.cy;
-    
-    if (circle.cx < rx) testX = rx;
-    else if (circle.cx > rx+rw) testX = rx+rw;
-    
-    if (circle.cy < ry) testY = ry;
-    else if (circle.cy > ry+rh) testY = ry+rh;
-    
-    const distX = circle.cx - testX;
-    const distY = circle.cy - testY;
-    const distance = Math.sqrt(distX*distX + distY*distY);
-    
-    // Strict inequality: Tangent (distance == r) is NOT intersection
-    return distance < circle.r - 1e-5;
+    const solids = [...rectangles, ...circles];
+    return solids.some((a, i) => solids.slice(i + 1).some(b => partsOverlap(a, b)));
 }
 
 function resetCalcResults() {
@@ -2858,22 +2759,14 @@ function resetCalcResults() {
 }
 
 function hesapla() {
-    // Check for intersections
-    if (checkIntersectionExists()) {
-        resetCalcResults();
-        updateOutputs();
-         // 3D görünümü güncelle (boş/hatalı)
-        if (typeof window.update3DVisualization === 'function') {
-            window.update3DVisualization();
-        }
-        return;
-    }
-
-    // Bu sayfa sadece atalet modundadır
-    hesaplaAtalet();
+    // Örtüşen alan iki kez sayılacağından sonuç verilmez; nedeni durum satırında yazılır
+    sectionOverlaps = checkIntersectionExists();
+    if (sectionOverlaps) resetCalcResults();
+    else hesaplaAtalet();
 
     hesaplaRotasyon();
     updateOutputs();
+    updateStatus();
 
     // 3D görünümü güncelle
     if (typeof window.update3DVisualization === 'function') {
@@ -2922,138 +2815,13 @@ function isPointInShape(px, py, shape) {
     }
 }
 function hesaplaAtalet() {
-    rectangles = rectangles || [];
-    circles = circles || [];
-    holes = holes || [];
-
-    // 1. Determine Bounding Box (Based on solids only)
-    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-    
-    // Solids define the outer bounds
-    const solids = [...rectangles, ...circles];
-
-    if (solids.length === 0) {
-        calc.area = 0; calc.Ix = 0; calc.Iy = 0; calc.Ixy = 0;
-        calc.centroidX = 0; calc.centroidY = 0;
+    // Kapalı form (parçanın kendi ataleti + A·d²); boşluklu dosyalarda kesin şerit integrali: section.js
+    const s = sectionProps([...rectangles, ...circles], holes);
+    if (!s) {
+        resetCalcResults();
         return;
     }
-
-    solids.forEach(s => {
-        if (s.x1 !== undefined) {
-            // Rectangle
-            minX = Math.min(minX, s.x1, s.x2);
-            maxX = Math.max(maxX, s.x1, s.x2);
-            minY = Math.min(minY, s.y1, s.y2);
-            maxY = Math.max(maxY, s.y1, s.y2);
-        } else if (s.cx !== undefined) {
-            // Circle/Arc
-            minX = Math.min(minX, s.cx - s.r);
-            maxX = Math.max(maxX, s.cx + s.r);
-            minY = Math.min(minY, s.cy - s.r);
-            maxY = Math.max(maxY, s.cy + s.r);
-        }
-    });
-
-    // Holes only for numerical integration grid expansion (already inside total grid calculation)
-    // However, for the 'calc.xMin/Max' used in dimensioning, solids are enough.
-    const allShapes = [...rectangles, ...circles, ...holes]; // used for step loop if needed, but we use startX/startY based on minX...
-
-
-    // 2. Numerical Integration
-    // Resolution: 1 unit step (Grid spacing is 10).
-    const step = 1;
-    const dA = step * step;
-
-    let totalArea = 0;
-    let sumAx = 0;
-    let sumAy = 0;
-
-    let sumIx_origin = 0;
-    let sumIy_origin = 0;
-    let sumIxy_origin = 0;
-
-    // Reset Material Bounds
-    let mMinX = Infinity, mMaxX = -Infinity, mMinY = Infinity, mMaxY = -Infinity;
-
-    // Expand bounds slightly to ensure coverage
-    const startX = Math.floor(minX) - 1;
-    const endX = Math.ceil(maxX) + 1;
-    const startY = Math.floor(minY) - 1;
-    const endY = Math.ceil(maxY) + 1;
-
-    for (let x = startX + step / 2; x < endX; x += step) {
-        for (let y = startY + step / 2; y < endY; y += step) {
-
-            // Check Inside Positive
-            let isInsideSolid = false;
-            for (const s of rectangles) {
-                if (isPointInShape(x, y, s)) { isInsideSolid = true; break; }
-            }
-            if (!isInsideSolid) {
-                for (const s of circles) {
-                    if (isPointInShape(x, y, s)) { isInsideSolid = true; break; }
-                }
-            }
-
-            if (!isInsideSolid) continue;
-
-            // Check Inside Negative
-            let isInsideHole = false;
-            for (const h of holes) {
-                if (isPointInShape(x, y, h)) { isInsideHole = true; break; }
-            }
-
-            if (isInsideHole) continue;
-
-            // Point is Material
-            totalArea += dA;
-            sumAx += dA * x;
-            sumAy += dA * y;
-
-            sumIx_origin += dA * y * y;
-            sumIy_origin += dA * x * x;
-            sumIxy_origin += dA * x * y;
-
-            // Update Material Bounds
-            if (x < mMinX) mMinX = x;
-            if (x > mMaxX) mMaxX = x;
-            if (y < mMinY) mMinY = y;
-            if (y > mMaxY) mMaxY = y;
-        }
-    }
-
-    calc.area = totalArea;
-    
-    if (totalArea > 0) {
-        calc.centroidX = sumAx / totalArea;
-        calc.centroidY = sumAy / totalArea;
-        
-        // Exact Material Bounds
-        calc.xMin = mMinX - step/2;
-        calc.xMax = mMaxX + step/2;
-        calc.yMin = mMinY - step/2;
-        calc.yMax = mMaxY + step/2;
-
-        // Parallel Axis Theorem to shift to Centroid
-        calc.Ix = sumIx_origin - totalArea * calc.centroidY * calc.centroidY;
-        calc.Iy = sumIy_origin - totalArea * calc.centroidX * calc.centroidX;
-        calc.Ixy = sumIxy_origin - totalArea * calc.centroidX * calc.centroidY;
-    } else {
-        calc.centroidX = 0; calc.centroidY = 0;
-        calc.Ix = 0; calc.Iy = 0; calc.Ixy = 0;
-        calc.xMin = 0; calc.xMax = 0; calc.yMin = 0; calc.yMax = 0;
-    }
-
-    // Calculate Principal Moments
-    if (calc.area > 0) {
-        const Iavg = (calc.Ix + calc.Iy) / 2;
-        const R = Math.sqrt(Math.pow((calc.Ix - calc.Iy) / 2, 2) + Math.pow(calc.Ixy, 2));
-        calc.I1 = Iavg + R;
-        calc.I2 = Iavg - R;
-
-        // Use atan2 to handle Ix == Iy case correctly (e.g. L-section -> 45 deg)
-        calc.phi = Math.atan2(-2 * calc.Ixy, calc.Ix - calc.Iy) / 2 * RAD2DEG;
-    }
+    Object.assign(calc, s, principalInertia(s.Ix, s.Iy, s.Ixy));
 }
 
 // hesaplaEgilme ve hesaplaDisMerkezlik bu sayfada kullanılmaz (sadece atalet modu)
@@ -3277,18 +3045,21 @@ function hesaplaRotasyon() {
 
 // === ÇIKTI GÜNCELLEME ===
 function updateOutputs() {
+    // Örtüşmede 0 yazmak "atalet sıfır" anlamına gelirdi
+    const show = (v) => (sectionOverlaps ? '—' : formatNumber(v));
+
     // 1. Atalet Momentleri
-    if (outputs.valIx) outputs.valIx.textContent = formatNumber(calc.Ix);
-    if (outputs.valIy) outputs.valIy.textContent = formatNumber(calc.Iy);
-    if (outputs.valIxy) outputs.valIxy.textContent = formatNumber(calc.Ixy);
+    if (outputs.valIx) outputs.valIx.textContent = show(calc.Ix);
+    if (outputs.valIy) outputs.valIy.textContent = show(calc.Iy);
+    if (outputs.valIxy) outputs.valIxy.textContent = show(calc.Ixy);
     
     // 2. Asal Atalet Momentleri
-    if (outputs.valI1) outputs.valI1.textContent = formatNumber(calc.I1);
-    if (outputs.valI2) outputs.valI2.textContent = formatNumber(calc.I2);
-    if (outputs.valPhi) outputs.valPhi.textContent = calc.phi.toFixed(1);
+    if (outputs.valI1) outputs.valI1.textContent = show(calc.I1);
+    if (outputs.valI2) outputs.valI2.textContent = show(calc.I2);
+    if (outputs.valPhi) outputs.valPhi.textContent = sectionOverlaps ? '—' : calc.phi.toFixed(1);
 
     // 3. Geometrik Özellikler
-    if (outputs.valArea) outputs.valArea.textContent = formatNumber(calc.area);
+    if (outputs.valArea) outputs.valArea.textContent = show(calc.area);
 
     if (calc.area <= 0) {
         if (outputs.valExL) outputs.valExL.textContent = "0.0";
@@ -3315,9 +3086,9 @@ function updateOutputs() {
     if (outputs.boxRotatedResults) {
         outputs.boxRotatedResults.style.display = (calc.rotationAngle !== 0) ? 'block' : 'none';
     }
-    if (outputs.valIxRot) outputs.valIxRot.textContent = formatNumber(calc.IxRot);
-    if (outputs.valIyRot) outputs.valIyRot.textContent = formatNumber(calc.IyRot);
-    if (outputs.valIxyRot) outputs.valIxyRot.textContent = formatNumber(calc.IxyRot);
+    if (outputs.valIxRot) outputs.valIxRot.textContent = show(calc.IxRot);
+    if (outputs.valIyRot) outputs.valIyRot.textContent = show(calc.IyRot);
+    if (outputs.valIxyRot) outputs.valIxyRot.textContent = show(calc.IxyRot);
 
     // 7. Moment Sonuçları (atalet modunda bu paneller gizli)
     if (outputs.boxMomentResults) outputs.boxMomentResults.style.display = 'none';
@@ -3402,7 +3173,7 @@ function drawIntersections() {
             const s2 = allShapes[j];
             
             // Ignore touching or disjoint shapes
-            if (!shapesIntersect(s1, s2)) continue;
+            if (!partsOverlap(s1, s2)) continue;
             
             // 1. Fill (Hatch)
             iCtx.save();
@@ -3494,6 +3265,9 @@ function drawGrid() {
 }
 
 function draw() {
+    // Düzen henüz oturmadıysa ya da panel gizliyse tuval 0 px olabilir; drawImage o durumda istisna atar
+    if (!ctx.isSVG && (canvas.width === 0 || canvas.height === 0)) return;
+
     // UI Güncelleme (atalet modunda moment bileşenleri gösterilmez)
     const rowMomComp = document.getElementById('rowMomentComponents');
     if (rowMomComp) {
@@ -4542,55 +4316,21 @@ function drawAxes() {
         ctx.strokeStyle = PRINCIPAL_AXIS_COLOR;
         ctx.lineWidth = 2.25; // (Old: 1.5) %50 artırıldı
 
-        // İki asal eksen doğrultusu
-        const dir1 = { x: Math.cos(phiRad), y: Math.sin(phiRad) };
-        const dir2 = { x: Math.cos(phiRad + Math.PI/2), y: Math.sin(phiRad + Math.PI/2) };
+        // Eksen adları sonuç panelindeki I₁ ve I₂ ile eşleşir: 1, φ doğrultusundadır (en büyük atalet),
+        // 2 ona diktir. "Daha yatay olan xp'dir" kuralı |φ| > 45° iken I₂ eksenini öne çıkarıyordu.
+        [['1', phiRad], ['2', phiRad + Math.PI / 2]].forEach(([name, a]) => {
+            const dx = axisLen * Math.cos(a), dy = axisLen * Math.sin(a);
+            const start = gridToScreen(cx - dx, cy - dy), end = gridToScreen(cx + dx, cy + dy);
 
-        // Hangi doğrultu daha "yatay"? (Mutlak x bileşeni daha büyük olan)
-        let primaryDir, secondaryDir;
-        if (Math.abs(dir1.x) >= Math.abs(dir1.y)) {
-            primaryDir = dir1;     // xp adayı
-            secondaryDir = dir2;   // yp adayı
-        } else {
-            primaryDir = dir2;     // xp adayı
-            secondaryDir = dir1;   // yp adayı
-        }
+            ctx.beginPath();
+            ctx.moveTo(start.x, start.y);
+            ctx.lineTo(end.x, end.y);
+            ctx.stroke();
 
-        // --- xp Ekseni (Yatay-ish) ---
-        // Pozitif yönü seç: Grid X'in arttığı yön (Ekranda SOL)
-        const xpSign = primaryDir.x >= 0 ? 1 : -1;
-        const xpEndG = { x: cx + xpSign * axisLen * primaryDir.x, y: cy + xpSign * axisLen * primaryDir.y };
-        const xpStartG = { x: cx - xpSign * axisLen * primaryDir.x, y: cy - xpSign * axisLen * primaryDir.y };
-        
-        const xpEndS = gridToScreen(xpEndG.x, xpEndG.y);
-        const xpStartS = gridToScreen(xpStartG.x, xpStartG.y);
-
-        ctx.beginPath();
-        ctx.moveTo(xpStartS.x, xpStartS.y);
-        ctx.lineTo(xpEndS.x, xpEndS.y);
-        ctx.stroke();
-
-        const scrAngX = Math.atan2(xpEndS.y - xpStartS.y, xpEndS.x - xpStartS.x);
-        drawArrowHeadSimple(xpEndS.x, xpEndS.y, scrAngX);
-        drawSubscriptText("x", "p", xpEndS.x + 20 * Math.cos(scrAngX), xpEndS.y + 20 * Math.sin(scrAngX), PRINCIPAL_AXIS_COLOR);
-
-        // --- yp Ekseni (Dikey-ish) ---
-        // Pozitif yönü seç: Grid Y'nin arttığı yön (Ekranda AŞAĞI)
-        const ypSign = secondaryDir.y >= 0 ? 1 : -1;
-        const ypEndG = { x: cx + ypSign * axisLen * secondaryDir.x, y: cy + ypSign * axisLen * secondaryDir.y };
-        const ypStartG = { x: cx - ypSign * axisLen * secondaryDir.x, y: cy - ypSign * axisLen * secondaryDir.y };
-
-        const ypEndS = gridToScreen(ypEndG.x, ypEndG.y);
-        const ypStartS = gridToScreen(ypStartG.x, ypStartG.y);
-
-        ctx.beginPath();
-        ctx.moveTo(ypStartS.x, ypStartS.y);
-        ctx.lineTo(ypEndS.x, ypEndS.y);
-        ctx.stroke();
-
-        const scrAngY = Math.atan2(ypEndS.y - ypStartS.y, ypEndS.x - ypStartS.x);
-        drawArrowHeadSimple(ypEndS.x, ypEndS.y, scrAngY);
-        drawSubscriptText("y", "p", ypEndS.x + 20 * Math.cos(scrAngY), ypEndS.y + 20 * Math.sin(scrAngY), PRINCIPAL_AXIS_COLOR);
+            const ang = Math.atan2(end.y - start.y, end.x - start.x);
+            drawArrowHeadSimple(end.x, end.y, ang);
+            drawSubscriptText(name, '', end.x + 20 * Math.cos(ang), end.y + 20 * Math.sin(ang), PRINCIPAL_AXIS_COLOR);
+        });
     }
 }
 
@@ -4880,61 +4620,6 @@ function drawCentroid() {
     ctx.fillText('G', pos.x + 6, pos.y - 6);
 }
 
-function getPartialCircleCentroid(c) {
-    // Returns the actual centroid of a partial circle
-    // For a semicircle: centroid is at 4r/(3π) from the diameter
-    // For a quarter circle: centroid is at 4r/(3π) from each straight edge
-    const cx = c.cx;
-    const cy = c.cy;
-    const r = c.r;
-    const subtype = c.subtype || 'full';
-    
-    const offset = (4 * r) / (3 * Math.PI);
-    
-    if (subtype === 'full') {
-        return { x: cx, y: cy };
-    }
-    
-    // Half circles - offset towards the curved part
-    // Grid: X-left (larger X = left), Y-down (larger Y = down)
-    if (subtype === 'half-top') {
-        // Top half: curved part at top (smaller Y), flat edge at cy
-        return { x: cx, y: cy - offset };
-    }
-    if (subtype === 'half-bottom') {
-        // Bottom half: curved part at bottom (larger Y), flat edge at cy
-        return { x: cx, y: cy + offset };
-    }
-    if (subtype === 'half-left') {
-        // Left half: curved part at left (larger X), flat edge at cx
-        return { x: cx + offset, y: cy };
-    }
-    if (subtype === 'half-right') {
-        // Right half: curved part at right (smaller X), flat edge at cx
-        return { x: cx - offset, y: cy };
-    }
-    
-    // Quarter circles - offset in both directions
-    if (subtype === 'quarter-tr') {
-        // Top-Right: curved towards top (smaller Y) and right (smaller X)
-        return { x: cx - offset, y: cy - offset };
-    }
-    if (subtype === 'quarter-tl') {
-        // Top-Left: curved towards top (smaller Y) and left (larger X)
-        return { x: cx + offset, y: cy - offset };
-    }
-    if (subtype === 'quarter-bl') {
-        // Bottom-Left: curved towards bottom (larger Y) and left (larger X)
-        return { x: cx + offset, y: cy + offset };
-    }
-    if (subtype === 'quarter-br') {
-        // Bottom-Right: curved towards bottom (larger Y) and right (smaller X)
-        return { x: cx - offset, y: cy + offset };
-    }
-    
-    return { x: cx, y: cy };
-}
-
 function drawElementCenters() {
     // Atalet modu - eleman merkezleri gösterilebilir
     if (!controls.cbElementCenters || !controls.cbElementCenters.checked) return;
@@ -5018,7 +4703,7 @@ function drawElementCenters() {
     // Draw for Circles (including partial circles)
     circles.forEach((c, i) => {
         // Get the actual centroid of the circle (handles partial circles)
-        const partCentroid = getPartialCircleCentroid(c);
+        const partCentroid = partProps(c);
         const pScreen = gridToScreen(partCentroid.x, partCentroid.y);
         
         // Draw part centroid marker
@@ -6020,19 +5705,22 @@ function drawSubscriptText(label, sub, x, y, color) {
     ctx.fillStyle = color;
     ctx.textBaseline = 'middle';
     
-    ctx.font = 'italic bold 14px "Times New Roman"';
+    const labelFont = 'italic bold 14px "Times New Roman"', subFont = 'italic bold 10px "Times New Roman"';
+    ctx.font = labelFont;
     const labelWidth = ctx.measureText(label).width;
     
-    ctx.font = 'italic bold 10px "Times New Roman"';
+    ctx.font = subFont;
     const subWidth = ctx.measureText(sub).width;
     
     const totalW = labelWidth + subWidth;
     const startX = x - totalW / 2;
     
     ctx.textAlign = 'left';
+    ctx.font = labelFont;
     ctx.fillText(label, startX, y);
     
-    ctx.fillText(sub, startX + labelWidth, y + 4);
+    ctx.font = subFont;
+    if (sub) ctx.fillText(sub, startX + labelWidth, y + 4);
     ctx.restore();
 }
 

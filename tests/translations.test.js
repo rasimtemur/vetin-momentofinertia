@@ -60,3 +60,9 @@ test('çeviri: sözcük içeren metinler İngilizce kopya olarak bırakılmamı�
     }));
     assert.deepEqual(copies, [], 'İngilizceyle aynı');
 });
+
+test('çeviri: örtüşme uyarısı 33 dilde var, İngilizce kopya değil', () => {
+    const tr = loadTranslations();
+    const bad = Object.keys(tr).filter(l => !tr[l].statusOverlap || (l !== 'en' && tr[l].statusOverlap === tr.en.statusOverlap));
+    assert.deepEqual(bad, [], 'eksik ya da çevrilmemiş');
+});

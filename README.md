@@ -33,7 +33,7 @@ The application is accessible directly through a web browser without requiring a
 
 ## 📋 Description
 
-**Vetin Moment of Inertia** is an open-source, web-based software developed for educational use in mechanics of materials and structural analysis curricula. The application enables interactive construction of arbitrary composite cross-sections from rectangular, circular, half-circular, and quarter-circular primitives — including void regions through boolean subtraction — and computes the complete set of section properties required for structural analysis.
+**Vetin Moment of Inertia** is an open-source, web-based software developed for educational use in mechanics of materials and structural analysis curricula. The application enables interactive construction of arbitrary composite cross-sections from rectangular, circular, half-circular, and quarter-circular primitives and computes the complete set of section properties required for structural analysis.
 
 The computed section properties include the cross-sectional area, centroid coordinates, centroidal moments of inertia, product of inertia, principal moments of inertia and their orientation, and moments of inertia on an arbitrarily rotated axis system. A synchronised three-dimensional visualisation of the member is provided via WebGL rendering.
 
@@ -44,7 +44,7 @@ The software is intended to support both undergraduate instruction and self-dire
 - Operates entirely within the client browser; no server-side computation is required
 - Functions offline as a **Progressive Web App (PWA)**, compatible with major desktop and mobile platforms
 - User interface is localised in **33 languages**
-- Supports **composite cross-sections** constructed from multiple primitives with boolean subtraction
+- Supports **composite cross-sections** constructed from multiple primitives
 - Source code is freely distributed under the **MIT License**
 
 ---
@@ -57,10 +57,14 @@ The cross-section is constructed interactively on a grid canvas. Each primitive 
 
 | Tool | Description |
 |------|-------------|
-| **Rectangle** | Add or subtract a rectangular region |
-| **Circle** | Add or subtract a full circular region |
-| **Half Circle** | Add or subtract a semicircular region |
-| **Quarter Circle** | Add or subtract a quarter-circular region |
+| **Rectangle** | Add a rectangular part |
+| **Circle** | Add a full circular part |
+| **Half Circle** | Add a semicircular part; the drag direction sets its orientation |
+| **Quarter Circle** | Add a quarter-circular part; the drag direction sets its orientation |
+
+Parts may touch but not overlap: an overlap is hatched in red, a warning is shown and no result is given until it is removed. There is no tool for drawing openings; openings stored in project files are still subtracted.
+
+Drawing works with mouse, pen and touch: one finger uses the selected tool, two fingers pan and zoom.
 
 Placed elements can be repositioned and resized via the **Edit** mode. The canvas supports **zoom**, **pan**, and **fit-to-screen** operations. Project state (all sections) can be saved to and loaded from a JSON file.
 
@@ -77,11 +81,11 @@ Upon modification of the cross-section, the following quantities are computed an
 
 **Principal Moments of Inertia**
 - I<sub>1</sub>, I<sub>2</sub> — principal second moments of area
-- φ — inclination of the principal axes with respect to the centroidal axes
+- φ — angle from the x-axis to principal axis 1 (the axis of I<sub>1</sub>, the largest moment); on the drawing the axes are labelled 1 and 2 accordingly
 
 **Axis Transformation**
 - I<sub>x'</sub>, I<sub>y'</sub>, I<sub>x'y'</sub> — moments of inertia on an axis system rotated by an arbitrary angle φ
-- Interactive **Mohr's circle** construction for moment-of-inertia transformation
+- The rotated x′–y′ axes can be shown on the drawing
 
 ### Graphical Output
 
@@ -114,7 +118,7 @@ An interactive three-dimensional view renders the cross-section extruded along t
 ### Interface Options
 
 - **Three display themes** — Light, Dark, and **Blueprint** (technical-drawing style); the choice is remembered, and until one is made the system light/dark preference is followed
-- **Responsive layout** — Adjustable split between the drawing canvas and the 3D panel via a draggable resizer
+- **Responsive layout** — Adjustable split between the drawing canvas and the 3D panel via a draggable resizer; below 900 px the panels stack vertically with the canvas on top
 - **App switcher** — A 3×3 menu next to the logo links to the other vetin applications
 - **Startup screen** — On launch, start a new model, open a project file, or load one of five ready examples, each illustrating a distinct concept: rectangle (I grows with h³), T-section (shifted centroid), I-beam (strong vs. weak axis), unequal L-angle (I<sub>xy</sub> ≠ 0, rotated principal axes) and semicircle (ȳ = 4r/3π). Card thumbnails are generated from the model geometry; the screen can be suppressed with “Don’t show again”
 
@@ -165,7 +169,8 @@ momentofinertia/
 ├── manifest.json           # PWA manifest descriptor
 ├── sw.js                   # Service Worker (offline caching)
 │
-├── script.js               # Core computations, canvas drawing, UI logic
+├── section.js              # Section properties: closed-form parts, parallel axis theorem (no DOM)
+├── script.js               # Canvas drawing, input handling, UI logic
 ├── script3d.js             # Three.js 3D visualisation module
 ├── poly_utils.js           # Polygon boolean operation utilities
 │
@@ -173,6 +178,7 @@ momentofinertia/
 │
 ├── style.css               # Base styles, themes (light / dark / blueprint)
 │
+├── vendor/                 # Local copies of Three.js r128 and PolyBool.js (offline use)
 ├── tests/                  # Automated tests (node tests/run.js; headless Chrome)
 │
 ├── logo.svg                # Application logotype
@@ -217,7 +223,7 @@ The tests need Node.js and a local Chrome/Chromium (path overridable via the `CH
 node tests/run.js
 ```
 
-They load every startup example in the real application and compare the results with closed-form values, check that all startup-screen texts exist in every language, and exercise the language and theme persistence (shared `selectedLanguage` / `theme` keys, system-theme fallback).
+They check the computation core against textbook formulas and an independent brute-force count, load every startup example in the real application and compare the results with closed-form values, exercise mouse and touch drawing, the overlap warning and the narrow-screen layout, check that all startup-screen texts exist in every language, and exercise the language and theme persistence (shared `selectedLanguage` / `theme` keys, system-theme fallback).
 
 ### Installation as a Progressive Web App
 
@@ -228,10 +234,10 @@ On browsers supporting the PWA specification (Chromium-based browsers, Firefox, 
 ## 📖 Usage
 
 0. **Choose a starting point** — The startup screen offers a new model, opening a project file, or one of the ready examples.
-1. **Draw the cross-section** — Select a drawing tool from the toolbar and click-drag on the canvas to add rectangular or circular primitives. Use the subtract variants to create openings.
+1. **Draw the cross-section** — Select a drawing tool from the toolbar and click-drag on the canvas to add rectangular or circular primitives.
 2. **Edit elements** — Switch to **Edit** mode to reposition or resize individual elements by dragging their handles.
 3. **Read the section properties** — The area (A), centroidal moments of inertia (I<sub>x</sub>, I<sub>y</sub>, I<sub>xy</sub>), and principal moments (I<sub>1</sub>, I<sub>2</sub>, φ) are updated immediately in the results panel.
-4. **Inspect axis transformation** — Use the rotation slider or numerical input to specify an angle φ and read the transformed moments I<sub>x'</sub>, I<sub>y'</sub>, I<sub>x'y'</sub>, or interact with the Mohr's circle overlay.
+4. **Inspect axis transformation** — Use the rotation slider or numerical input to specify an angle φ and read the transformed moments I<sub>x'</sub>, I<sub>y'</sub>, I<sub>x'y'</sub>. The **Transformation Axis** switch shows the rotated axes on the drawing.
 5. **Activate the 3D view** — Toggle **3D View** to open the three-dimensional WebGL panel and inspect the member geometry.
 6. **Export** — Save the section drawing as an SVG file, or save the complete project to a JSON file for later use.
 
@@ -251,7 +257,9 @@ The centroid and second moments of area of the composite section are computed by
 
   I<sub>x</sub> = Σ(I<sub>xc,i</sub> + Aᵢ · dᵧ,ᵢ²),  &ensp; I<sub>y</sub> = Σ(I<sub>yc,i</sub> + Aᵢ · dₓ,ᵢ²),  &ensp; I<sub>xy</sub> = Σ(I<sub>xyc,i</sub> + Aᵢ · dₓ,ᵢ · dᵧ,ᵢ)
 
-  where dₓ,ᵢ and dᵧ,ᵢ are the distances from the composite centroid to the centroid of element i. Subtracted regions contribute with a negative area.
+  where dₓ,ᵢ and dᵧ,ᵢ are the distances from the composite centroid to the centroid of element i.
+
+The centroidal properties of each primitive are closed-form expressions (b·h³/12, π·r⁴/4, and for half and quarter circles the 4r/3π centroid offset, including the non-zero product of inertia of the quarter circle), so results agree with hand calculation for any size, including thin parts. If a project file contains openings, exact chords of the net section are integrated with Gauss–Legendre quadrature between all geometric breakpoints; this also covers openings that overlap each other or cross the section boundary.
 
 ### Principal Moments of Inertia
 

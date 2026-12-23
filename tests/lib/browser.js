@@ -5,8 +5,7 @@
 // script.js 6000 satırı aşkın ve tuvale, DOM'a, 3B'ye her yerden dokunuyor: sahte DOM
 // ile yüklemek uygulamanın kendisi yerine sahte DOM'u sınamak olurdu.
 // Chrome yolu CHROME ortam değişkeniyle değiştirilebilir; MOI_TEST_DUMP=<dosya> sayfanın
-// son DOM'unu oraya yazar (sonuç çıkmadığında ilk bakılacak yer). three.js ve polybool CDN'den
-// geldiği için ağ bağlantısı gerekir.
+// son DOM'unu oraya yazar (sonuç çıkmadığında ilk bakılacak yer). Bütün betikler yereldir, ağ gerekmez.
 'use strict';
 const fs = require('fs');
 const os = require('os');
@@ -35,7 +34,8 @@ function fileUrl(p) {
 }
 
 // pageScript: tests/browser altındaki betik; query: sayfaya ?… olarak geçer (senaryo seçimi)
-function runPage(pageScript, query) {
+// size: pencere boyutu 'genişlik,yükseklik' (başsız Chrome 500 px'ten dar pencere açmaz)
+function runPage(pageScript, query, size = '1440,900') {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'moi-test-'));
     let html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
     // Analitik betiği ağ beklemesiyle sanal zamanı tüketmesin
@@ -50,7 +50,7 @@ function runPage(pageScript, query) {
         out = execFileSync(findChrome(), [
             '--headless=new', '--no-sandbox', '--no-first-run', '--disable-extensions',
             '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
-            '--window-size=1440,900', '--hide-scrollbars',
+            '--window-size=' + size, '--hide-scrollbars',
             '--user-data-dir=' + path.join(dir, 'profile'),
             '--allow-file-access-from-files',
             '--virtual-time-budget=20000', '--dump-dom',
